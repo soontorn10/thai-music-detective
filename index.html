@@ -1044,8 +1044,8 @@
     .projector-hero { font-size:clamp(1.9rem,3vw,3.4rem);line-height:1.5;color:#fff;font-weight:850; }
     .teacher-tools-panel { position:absolute;right:12px;top:calc(100% + 8px);padding:14px;background:#182d44;border:2px solid #61b5c1;border-radius:10px;box-shadow:0 14px 30px #0008;display:none;align-items:center;flex-wrap:wrap;gap:10px;max-width:600px;z-index:500; }
     .teacher-tools-panel.show {display:flex;}
-    .teacher-sound-panel { flex:1 1 100%;width:100%;box-sizing:border-box;background:#11273b;border:1px solid #55798c;border-radius:12px;color:#fff; }
-    .teacher-sound-panel>summary {padding:11px 14px;cursor:pointer;font-weight:800;color:#e5f6fa;list-style-position:inside;}
+    .teacher-sound-panel { flex:0 1 320px;min-width:220px;box-sizing:border-box;background:#11273b;border:1px solid #55798c;border-radius:12px;color:#fff; }
+    .teacher-sound-panel>summary {padding:9px 12px;cursor:pointer;font-weight:800;color:#e5f6fa;list-style-position:inside;}
     .teacher-sound-controls {padding:0 12px 12px;display:grid;gap:9px;}
     .teacher-sound-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 0;border-top:1px solid #37536a;}
     .teacher-sound-row label {display:inline-flex;align-items:center;gap:7px;flex:1 1 185px;font-size:.86rem;color:#e0eff5;}
@@ -1059,6 +1059,19 @@
     .mobile-sticky-submit {position:sticky;bottom:0;z-index:50;padding:10px;background:linear-gradient(180deg,#152a40f5,#102136);border-top:2px solid #52c5cb;box-shadow:0 -7px 18px #0006;margin:8px -12px -12px;}
     .micro-bar {height:10px;background:#384f67;border-radius:20px;overflow:hidden;flex:1;}
     .micro-bar>span {height:100%;display:block;border-radius:20px;}
+    .evidence-question {background:#112940;border:1px solid #47667d;border-radius:14px;padding:13px;margin:10px 0;}
+    .evidence-question h3 {margin:0 0 9px;color:#fbbf24;font-size:1.08rem;}
+    .evidence-options {display:grid;gap:7px;}
+    .evidence-option {min-height:46px;text-align:left;border-radius:10px;border:2px solid #516b82;background:#233b54;color:#fff;font-size:1rem;font-weight:760;padding:9px 12px;cursor:pointer;}
+    .evidence-option.selected {border-color:#86efac;background:#17544d;}
+    .evidence-option.correct {border-color:#4ade80;background:#14532d;}
+    .evidence-option.incorrect {border-color:#fb7185;background:#581c2d;}
+    .p-analysis-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch;}
+    .p-analysis-panel {background:#0f172a;border:1px solid #43647d;border-radius:12px;padding:11px;min-width:0;}
+    .p-analysis-panel h3 {font-size:.98rem;color:#fbbf24;margin:0 0 9px;}
+    .p-reference-line {font-size:.88rem;line-height:1.45;margin-bottom:8px;padding:8px;background:#233b54;border-radius:9px;color:#fff;}
+    .vote-result-bar {display:flex;justify-content:space-between;gap:9px;padding:8px 10px;border-bottom:1px solid #40546b;color:#fff;}
+    @media(max-width:520px){.p-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.p-analysis-panel{padding:8px}.p-analysis-panel h3{font-size:.87rem}.evidence-question{padding:10px}.p-reference-line{font-size:.78rem;padding:7px}}
     @media(max-width:650px){.stu-progress-wrap{padding:8px!important;margin-bottom:8px!important}.stu-p-item{font-size:.65rem!important}.container{padding-left:8px!important;padding-right:8px!important}.mobile-sticky-submit{bottom:0}.compact-mobile-choice{font-size:1rem;padding:10px}}
     .projector-body { font-size:clamp(1.55rem,2.5vw,2.7rem);line-height:1.6;color:#fff; }
     .press-room {position:relative;isolation:isolate;overflow:hidden;min-height:calc(100dvh - 190px);border:3px solid #cfa652;border-radius:20px;background:radial-gradient(ellipse at 51% 16%,#36516a 0%,#142b44 45%,#081423 82%);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;color:#fff;}
@@ -1288,26 +1301,28 @@
             <button id="btn-new-room" class="btn btn-primary new-room-cta" onclick="teacherCreateNewRoom()">＋ สร้างห้องใหม่</button>
           </div>
           <details class="teacher-sound-panel">
-            <summary>🔊 แผงควบคุมเสียง — เพลงพื้นหลัง / เอฟเฟกต์</summary>
+            <summary>🔊 เสียง · BGM / SFX</summary>
             <div class="teacher-sound-controls">
               <div class="teacher-sound-row">
-                <button id="btn-bgm" class="btn btn-secondary btn-sm" onclick="toggleBGM()">🔇 เพลงประกอบ: ปิด</button>
-                <label id="bgm-volume-control" for="bgm-volume">ระดับเพลง
+                <button id="btn-bgm" class="btn btn-secondary btn-sm" onclick="toggleBGM()">🔇 BGM ปิด</button>
+                <label id="bgm-volume-control" for="bgm-volume">BGM
                   <input type="range" id="bgm-volume" min="0" max="100" value="65" oninput="setBGMVolume(this.value)">
                   <output id="bgm-volume-value">65%</output>
                 </label>
               </div>
               <div class="teacher-sound-row">
-                <button id="btn-sfx" class="btn btn-secondary btn-sm" onclick="toggleSFX()">🔔 เอฟเฟกต์: เปิด</button>
-                <label for="sfx-volume">ระดับเอฟเฟกต์
+                <button id="btn-sfx" class="btn btn-secondary btn-sm" onclick="toggleSFX()">🔔 SFX เปิด</button>
+                <label for="sfx-volume">SFX
                   <input type="range" id="sfx-volume" min="0" max="100" value="100" oninput="setSFXVolume(this.value)">
                   <output id="sfx-volume-value">100%</output>
                 </label>
               </div>
-              <div class="teacher-sound-row">
-                <button id="btn-test-sound" class="btn btn-secondary btn-sm" onclick="startBGM()">▶️ ทดลองเพลง</button>
-                <button class="btn btn-secondary btn-sm" onclick="playSound('victory')">▶️ ทดลองเอฟเฟกต์</button>
-              </div>
+              <details><summary style="cursor:pointer;font-size:.83rem;color:#cbd5e1">ทดสอบเสียง ▾</summary>
+                <div class="teacher-sound-row">
+                  <button id="btn-test-sound" class="btn btn-secondary btn-sm" onclick="startBGM()">▶️ BGM</button>
+                  <button class="btn btn-secondary btn-sm" onclick="playSound('victory')">▶️ SFX</button>
+                </div>
+              </details>
             </div>
           </details>
           <a class="btn btn-secondary btn-sm" href="https://docs.google.com/spreadsheets/d/1PezTEFNFF3NeHmQ5r5ZNklA9mqxHm6TeTz45kpIV4is/edit" target="_blank" rel="noopener noreferrer">📊 เปิด Google Sheets</a>
@@ -1550,18 +1565,18 @@
     const STAGE_META = {
       "LOBBY":   { step: "เตรียมทีม", title: "ห้องเตรียมภารกิจ", nextLabel: "⏭️ เริ่มคดีที่ 1", instruction: "สแกน QR Code หรือกรอก PIN แล้วเลือกกลุ่มดีด สี ตี หรือเป่า" },
       "1K":      { step: "คดีที่ 1 (ด่าน 1/2)", title: "🔍 คดีที่ 1 : รวบรวมหลักฐาน", nextLabel: "🧩 ถอดรหัสหลักฐานคดีที่ 1", instruction: "สังเกตคลิปและภาพเบาะแส แล้วระบุชื่อเครื่องดนตรีที่พบ" },
-      "1P":      { step: "คดีที่ 1 (ด่าน 2/2)", title: "🧩 คดีที่ 1 : ถอดรหัสหลักฐาน", nextLabel: "🎙️ แถลงข้อสันนิษฐานคดีที่ 1", instruction: "ระดมสมอง เทียบหลักฐานกับคู่มือไขคดี แล้วเลือกโครงสร้างและชื่อวง" },
+      "1P":      { step: "คดีที่ 1 (ด่าน 2/2)", title: "🧩 คดีที่ 1 : ถอดรหัสหลักฐาน", nextLabel: "🎙️ แถลงข้อสันนิษฐานคดีที่ 1", instruction: "ดูกราฟ เปรียบเทียบคู่มือ อภิปรายกับเพื่อน แล้วเลือกชื่อวง" },
       "2K":      { step: "คดีที่ 2 (ด่าน 1/2)", title: "🔍 คดีที่ 2 : รวบรวมหลักฐาน", nextLabel: "🧩 ถอดรหัสหลักฐานคดีที่ 2", instruction: "สังเกตคลิปและภาพเบาะแส แล้วระบุชื่อเครื่องดนตรีที่พบ" },
-      "2P":      { step: "คดีที่ 2 (ด่าน 2/2)", title: "🧩 คดีที่ 2 : ถอดรหัสหลักฐาน", nextLabel: "🎙️ แถลงข้อสันนิษฐานคดีที่ 2", instruction: "ระดมสมอง เทียบหลักฐานกับคู่มือไขคดี แล้วเลือกโครงสร้างและชื่อวง" },
+      "2P":      { step: "คดีที่ 2 (ด่าน 2/2)", title: "🧩 คดีที่ 2 : ถอดรหัสหลักฐาน", nextLabel: "🎙️ แถลงข้อสันนิษฐานคดีที่ 2", instruction: "ดูกราฟ เปรียบเทียบคู่มือ อภิปรายกับเพื่อน แล้วเลือกชื่อวง" },
       "3K":      { step: "คดีที่ 3 (ด่าน 1/2)", title: "🔍 คดีที่ 3 : รวบรวมหลักฐาน", nextLabel: "🧩 ถอดรหัสหลักฐานคดีที่ 3", instruction: "สังเกตคลิปและภาพเบาะแส แล้วระบุชื่อเครื่องดนตรีที่พบ" },
-      "3P":      { step: "คดีที่ 3 (ด่าน 2/2)", title: "🧩 คดีที่ 3 : ถอดรหัสหลักฐาน", nextLabel: "🎙️ แถลงข้อสันนิษฐานคดีที่ 3", instruction: "ระดมสมอง เทียบหลักฐานกับคู่มือไขคดี แล้วเลือกโครงสร้างและชื่อวง" },
+      "3P":      { step: "คดีที่ 3 (ด่าน 2/2)", title: "🧩 คดีที่ 3 : ถอดรหัสหลักฐาน", nextLabel: "🎙️ แถลงข้อสันนิษฐานคดีที่ 3", instruction: "ดูกราฟ เปรียบเทียบคู่มือ อภิปรายกับเพื่อน แล้วเลือกชื่อวง" },
       "PRESS":   { step: "ไคลแมกซ์ปิดคดี", title: "🎙️ ห้องแถลงข่าวคลี่คลายคดีดนตรีไทย", nextLabel: "⏭️ ไปภารกิจตัดสินใจ ➔", instruction: "🎯 ภารกิจนี้: ตัวแทนกลุ่มที่ถูกสุ่มยืนแถลงปิดคดีตามสคริปต์บนจอ แล้วร่วมกันลุ้นเปิดซองเฉลย!" },
       "A":       { step: "ด่านสุดท้าย", title: "🎯 ภารกิจตัดสินใจ", nextLabel: "🏆 ดูสรุปผลทั้งห้อง", instruction: "เลือกวงดนตรีไทยให้เหมาะสมกับสถานการณ์ทั้ง 3 ข้อบนมือถือ" },
       "SUMMARY": { step: "สรุปผลภารกิจ", title: "🏆 สรุปผลปฏิบัติการนักสืบดนตรีไทย", nextLabel: "🔄 กลับหน้าเข้าห้อง", instruction: "ดูคะแนนรายบุคคล ผลรายกลุ่ม และดาวน์โหลดรายงาน" },
       "1PRESS": { step: "คดีที่ 1", title: "🎙️ แถลงข้อสันนิษฐานคดีที่ 1", nextLabel: "⏭️ ไปคดีที่ 2", instruction: "ตัวแทนกลุ่มบอกว่าเป็นวงอะไร และเพราะเหตุใด โดยยังไม่เฉลย" },
       "2PRESS": { step: "คดีที่ 2", title: "🎙️ แถลงข้อสันนิษฐานคดีที่ 2", nextLabel: "⏭️ ไปคดีที่ 3", instruction: "ตัวแทนกลุ่มบอกว่าเป็นวงอะไร และเพราะเหตุใด โดยยังไม่เฉลย" },
       "3PRESS": { step: "คดีที่ 3", title: "🎙️ แถลงข้อสันนิษฐานคดีที่ 3", nextLabel: "✉️ เปิดซองเฉลยทั้งสามคดี", instruction: "ตัวแทนกลุ่มบอกว่าเป็นวงอะไร และเพราะเหตุใด โดยยังไม่เฉลย" },
-      "REVEAL": { step: "เปิดซองเฉลย", title: "✉️ เฉลย 3 แฟ้มคดี", nextLabel: "🎯 ไปภารกิจตัดสินใจ", instruction: "หลังจากแถลงครบแล้ว เปิดภาพเฉลยทีละคดีให้เต็มจอ" }
+      "REVEAL": { step: "เปิดซองเฉลย", title: "✉️ เฉลย 3 แฟ้มคดี", nextLabel: "🎯 ไปภารกิจตัดสินใจ", instruction: "เปิดภาพพร้อมชื่อวงทั้ง 3 คดี และเทียบคำตอบของนักเรียน" }
     };
 
     // 5 หมวดตามหลักวิชาการ: เครื่องดีด, เครื่องสี, เครื่องตี, เครื่องเป่า, เครื่องประกอบจังหวะ
@@ -1642,28 +1657,12 @@
     INSTRUMENT_GROUPS.forEach(g => {
       g.items.forEach(it => { LOCAL_CAT_MAP[it.name] = g.cat; });
     });
-
-    // ตัวเลือกโครงสร้างวง: แสดงข้อความตามหลักวิชาการ ("เครื่องตี") แต่ส่งค่า value ตรงกับ Code.gs เดิม 100%
-    const STRUCTURE_OPTIONS = [
-      {
-        value: "ตีทำนอง+เป่า (ไร้เครื่องสาย)",
-        label: "เน้นเครื่องตีและเครื่องเป่า (ไม่มีเครื่องสาย)",
-        colorClass: "kahoot-red",
-        icon: "🔴"
-      },
-      {
-        value: "สายดีด-สี+ขลุ่ย (ไร้ระนาด)",
-        label: "เน้นเครื่องสาย ดีด-สี และขลุ่ย (ไม่มีระนาด/ฆ้อง)",
-        colorClass: "kahoot-blue",
-        icon: "🔵"
-      },
-      {
-        value: "ผสมผสานครบทั้ง 4 ตระกูล",
-        label: "ผสมผสานครบทุกประเภท (มีทั้งเครื่องสายและเครื่องตี)",
-        colorClass: "kahoot-yellow",
-        icon: "🟡"
-      }
-    ];
+    Object.assign(LOCAL_CAT_MAP, {
+      "ฆ้องวง": "ตี", "ระนาดเอกมโหรี": "ตี", "ฆ้องกลาง": "ตี",
+      "ฉาบ": "จังหวะ", "กรับพวง": "จังหวะ", "โทน–รำมะนา": "จังหวะ",
+      "โทน-รำมะนา": "จังหวะ"
+    });
+    const P_GRAPH_CATEGORIES = INSTRUMENT_GROUPS.filter(g => ["ดีด","สี","ตี","เป่า"].includes(g.cat));
 
     const ENSEMBLE_OPTIONS = [
       { value: "วงปี่พาทย์", label: "วงปี่พาทย์", colorClass: "kahoot-red", icon: "🟥" },
@@ -1752,17 +1751,8 @@
     let studentProfile = null;
     let studentShuffledA = null;
 
-    // Student Step-by-Step UI Sub-states (Kahoot style)
-    let activeKTab = "ดีด"; // Current category tab in K stage
-    let studentPSubStep = { 1: 1, 2: 1, 3: 1 }; // 1 = Choose Structure, 2 = Choose Ensemble, 3 = Vote Status Board
+    // Student screen keeps only the current situation question as a sub-step.
     let studentASubStep = 0; // 0, 1, 2 (One question at a time)
-    let expandedBarCat = null; // Toggle instrument names when tapping a bar in the 5-category chart
-    let studentPGraphCollapsed = {1:false,2:false,3:false};
-
-    function toggleStudentPGraph(caseNum) {
-      studentPGraphCollapsed[caseNum] = !studentPGraphCollapsed[caseNum];
-      renderStudentStage(true);
-    }
 
     let roomState = {
       pin: "",
@@ -1792,14 +1782,17 @@
     let studentRenderedSig = "";
     let pendingMissionStage = null;
 
-    let studentSelectedK = { 1: [], 2: [], 3: [] };
+    let studentSelectedK = { 1: {}, 2: {}, 3: {} };
+    let studentKQuestions = {1:null,2:null,3:null};
+    let studentKLoading = {1:false,2:false,3:false};
+    let studentKError = {1:"",2:"",3:""};
+    let studentKFeedback = {1:null,2:null,3:null};
     let studentVoteP = {
       1: { structure: "", ensemble: "" },
       2: { structure: "", ensemble: "" },
       3: { structure: "", ensemble: "" }
     };
     let studentAnswersA = { q1: "", q2: "", q3: "" };
-    let studentPEditing = {1:false,2:false,3:false};
 
     // TeacherSummary View Toggles
     let showGroupPReport = true;
@@ -1826,9 +1819,9 @@
       return profile ? `TMD_DRAFT_${kind}_${profile.pin}_${profile.studentId}` : "";
     }
     function loadStudentDrafts() {
-      studentSelectedK = { 1: [], 2: [], 3: [] };
+      studentSelectedK = { 1: {}, 2: {}, 3: {} };
+      studentKFeedback = {1:null,2:null,3:null};
       studentVoteP = { 1: {structure:"",ensemble:""}, 2: {structure:"",ensemble:""}, 3: {structure:"",ensemble:""} };
-      studentPEditing = {1:false,2:false,3:false};
       studentAnswersA = { q1: "", q2: "", q3: "" };
       try {
         if (studentProfile) {
@@ -1840,7 +1833,6 @@
           if (a) studentAnswersA = Object.assign(studentAnswersA, JSON.parse(a));
         }
       } catch (e) {}
-      studentPSubStep = { 1: 1, 2: 1, 3: 1 };
     }
     function saveStudentDraft(kind, data) {
       try { const key = studentDraftKey(kind); if (key) localStorage.setItem(key, JSON.stringify(data)); } catch(e) {}
@@ -2060,7 +2052,7 @@
       bgmPlaying = false;
       const audio = document.getElementById("game-background-audio");
       if (audio) audio.pause();
-      document.getElementById("btn-bgm").innerHTML = "🔇 เพลงประกอบ: ปิด";
+      document.getElementById("btn-bgm").innerHTML = "🔇 BGM ปิด";
     }
 
     function setBGMVolume(level, persist = true) {
@@ -2075,7 +2067,7 @@
       const button = document.getElementById("btn-sfx");
       const slider = document.getElementById("sfx-volume");
       const display = document.getElementById("sfx-volume-value");
-      if (button) button.textContent = sfxEnabled ? "🔔 เอฟเฟกต์: เปิด" : "🔕 เอฟเฟกต์: ปิด";
+      if (button) button.textContent = sfxEnabled ? "🔔 SFX เปิด" : "🔕 SFX ปิด";
       if (slider) slider.value = sfxVolume;
       if (display) display.textContent = sfxVolume + "%";
     }
@@ -2104,11 +2096,11 @@
       setBGMVolume(document.getElementById("bgm-volume")?.value || 65, false);
       if (!bgmPlaying || shouldPause) {
         audio.pause();
-        document.getElementById("btn-bgm").textContent = bgmPlaying ? "⏸️ พักเพลงประกอบ" : "🔇 เพลงประกอบ: ปิด";
+        document.getElementById("btn-bgm").textContent = bgmPlaying ? "⏸️ BGM พัก" : "🔇 BGM ปิด";
       } else {
-        document.getElementById("btn-bgm").textContent = "🔊 เพลงประกอบ: เปิด";
+        document.getElementById("btn-bgm").textContent = "🔊 BGM เปิด";
         if (audio.paused) audio.play().catch(() => {
-          document.getElementById("btn-bgm").textContent = "▶️ แตะเปิดเพลงประกอบ";
+          document.getElementById("btn-bgm").textContent = "▶️ BGM แตะเล่น";
         });
       }
     }
@@ -2260,7 +2252,8 @@
       if (!pinToLoad) return;
       currentPin = String(pinToLoad).trim();
 
-      const resp = await callGasApi({ action: "getState", pin: currentPin });
+      const resp = await callGasApi({ action: "getState", pin: currentPin,
+        ...(appMode === "STUDENT" && studentProfile ? {studentId:studentProfile.studentId} : {}) });
       if (requestId !== roomStateRequestId) return;
       if (resp && resp.status === "ok") {
         if (appMode === "TEACHER") announceTeacherMilestone(roomState, resp);
@@ -2271,6 +2264,8 @@
         lastStudentCount = resp.students ? resp.students.length : 0;
 
         // Preserve teacher's local press assignments or revealed cases if server hasn't caught up yet
+        const priorStage = roomState.stage;
+        const priorPhase = roomState.phase;
         const prevAssign = roomState.pressAssignments || {};
         const prevRev = roomState.revealedCases || {};
         roomState = resp;
@@ -2278,6 +2273,13 @@
           roomState.pressAssignments = prevAssign;
         }
         roomState.revealedCases = Object.assign({}, prevRev, roomState.revealedCases || {});
+        if (appMode === "TEACHER" && /^[123]K$/.test(roomState.stage) && roomState.phase === "VIDEO" &&
+            (priorStage !== roomState.stage || priorPhase !== "VIDEO")) {
+          teacherMediaMode[Number(roomState.stage[0])] = "VIDEO";
+          isCinemaMode = true;
+          pauseBGMForClip();
+          teacherRenderedSig = "";
+        }
 
         if (appMode === "TEACHER") syncBGMForStage();
 
@@ -2286,11 +2288,6 @@
         if (appMode === "TEACHER") teacherRoomReady = false;
         renderCurrentView(false);
       }
-    }
-
-    function isGroupConsensus(state, group, caseNum) {
-      const votes = state?.groupVotes?.[group]?.["case"+caseNum] || [];
-      return votes.length > 0 && votes.every(v => v.structure && v.ensemble && v.ensemble === votes[0].ensemble);
     }
 
     // เทียบสถานะเก่ากับใหม่เพื่อไม่ให้เสียงสำเร็จดังซ้ำเมื่อ polling ทุก 3.5 วินาที
@@ -2305,7 +2302,9 @@
         if (newStudents.length && oldCount < newStudents.length && newStudents.every(s=>s["k"+n+"Submitted"])) playSound("victory");
       } else if (/^[123]P$/.test(stage)) {
         const n = Number(stage[0]);
-        if (["ดีด","สี","ตี","เป่า"].some(g=>!isGroupConsensus(before,g,n) && isGroupConsensus(after,g,n))) playSound("victory");
+        const was = (before.students || []).filter(s=>s.pAnswers?.["case"+n]?.ensemble).length;
+        const now = (after.students || []).filter(s=>s.pAnswers?.["case"+n]?.ensemble).length;
+        if (now > was && now === (after.students || []).length) playSound("victory");
       } else if (stage === "A") {
         const newStudents = after.students || [];
         if (newStudents.length && (before.students || []).some(s=>!s.aSubmitted) && newStudents.every(s=>s.aSubmitted)) playSound("victory");
@@ -2403,16 +2402,16 @@
       // ห้องที่ครูสร้างใหม่ใช้ชื่อห้องจากฐานข้อมูลเสมอ ไม่พึ่งค่า ม.1/1 บนมือถือ
       classRoom = resp.classRoom || classRoom;
       document.getElementById("stu-class").value = classRoom;
-      studentProfile = { studentId, pin, name, classRoom, number, group };
+      studentProfile = { studentId:resp.studentId || studentId, pin, name, classRoom, number, group };
       loadStudentDrafts();
       currentPin = pin;
       try { localStorage.setItem("TMD_STU_PROFILE", JSON.stringify(studentProfile)); } catch (e) {}
 
       playSound("fanfare");
 
-      if (!roomState.students.find(s => s.studentId === studentId)) {
+      if (!roomState.students.find(s => s.studentId === studentProfile.studentId)) {
         roomState.students.push({
-          studentId, name, classRoom, number, group,
+          studentId: studentProfile.studentId, name, classRoom, number, group,
           k1Submitted: false, k2Submitted: false, k3Submitted: false, aSubmitted: false,
           scoreK: 0, scoreP: 0, scoreA: 0, total: 0
         });
@@ -2447,29 +2446,35 @@
       document.getElementById("stu-group").value = "";
     }
 
-    function switchStudentKTab(catName) {
-      playSound("tick");
-      activeKTab = catName;
-      renderStudentStage(true);
+    async function loadStudentKQuestions(caseNum) {
+      if (studentKQuestions[caseNum] || studentKLoading[caseNum]) return;
+      studentKLoading[caseNum] = true;
+      studentKError[caseNum] = "";
+      const resp = await callGasApi({action:"getKQuestions",pin:studentProfile.pin,caseNum});
+      studentKLoading[caseNum] = false;
+      if (resp?.status === "ok" && Array.isArray(resp.questions)) {
+        studentKQuestions[caseNum] = resp.questions;
+      } else studentKError[caseNum] = resp?.message || "โหลดคำถามไม่สำเร็จ ลองอีกครั้ง";
+      if (roomState.stage === caseNum + "K") renderStudentStage(true);
     }
 
-    function toggleInstrumentK(caseNum, instName) {
-      if (isSubmittingNow) return;
+    function chooseStudentKAnswer(caseNum, questionNum, optionIndex) {
+      if (isSubmittingNow || roomState.phase !== "PLAYING") return;
+      const question = studentKQuestions[caseNum]?.find(q=>q.number === questionNum);
+      if (!question || !question.options[optionIndex]) return;
       playSound("tick");
-      const list = studentSelectedK[caseNum] || [];
-      const idx = list.indexOf(instName);
-      if (idx === -1) list.push(instName);
-      else list.splice(idx, 1);
-      studentSelectedK[caseNum] = list;
+      studentSelectedK[caseNum][questionNum] = question.options[optionIndex];
       saveStudentDraft("K", studentSelectedK);
       renderStudentStage(true);
     }
 
     async function submitStudentK(caseNum) {
       if (isSubmittingNow) return;
-      const selected = studentSelectedK[caseNum] || [];
-      if (selected.length === 0) {
+      const questions = studentKQuestions[caseNum] || [];
+      const selected = questions.map(q => studentSelectedK[caseNum]?.[q.number] || "");
+      if (!questions.length || selected.some(answer => !answer)) {
         playSound("warn");
+        alert("กรุณาตอบให้ครบทุกหมายเลขก่อนส่งหลักฐาน");
         return;
       }
 
@@ -2486,21 +2491,14 @@
         pin: studentProfile.pin,
         studentId: studentProfile.studentId,
         caseNum: caseNum,
-        selected: JSON.stringify(selected)
+        answers: JSON.stringify(selected)
       });
       if (!submitResp || submitResp.status !== "ok") { isSubmittingNow = false; alert(submitResp?.message || "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง"); renderStudentStage(true); return; }
-      playSound("fanfare");
+      studentKFeedback[caseNum] = submitResp.kCase || null;
+      playSound("victory");
       isSubmittingNow = false;
       studentRenderedSig = "";
       await refreshRoomState();
-    }
-
-    function chooseStudentPStructure(caseNum, structVal) {
-      if (isSubmittingNow) return;
-      playSound("tick");
-      studentVoteP[caseNum].structure = structVal;
-      saveStudentDraft("P", studentVoteP);
-      renderStudentStage(true);
     }
 
     async function chooseStudentPEnsembleAndSubmit(caseNum, ensVal) {
@@ -2514,38 +2512,24 @@
     async function confirmStudentPVote(caseNum) {
       if (isSubmittingNow || !studentProfile) return;
       const vote = studentVoteP[caseNum];
-      if (!vote.structure || !vote.ensemble) return alert("เลือกโครงสร้างวงและชื่อวงก่อนส่งมติ");
-      if (!confirm("ยืนยันมติของกลุ่ม: " + vote.ensemble + " ?")) return;
+      if (!vote.ensemble) return alert("กรุณาเลือกชื่อวงดนตรีไทยก่อนส่ง");
       playSound("pop");
-      studentPSubStep[caseNum] = 3;
-      renderStudentStage(true);
-
       isSubmittingNow = true;
+      renderStudentStage(true);
       const resp = await callGasApi({
         action: "submitP",
         pin: studentProfile.pin,
         studentId: studentProfile.studentId,
         caseNum: caseNum,
-        structure: vote.structure,
         ensemble: vote.ensemble
       });
       isSubmittingNow = false;
       if (!resp || resp.status !== "ok") {
-        studentPSubStep[caseNum] = 1;
-        studentPEditing[caseNum] = true;
-        alert(resp?.message || "ส่งมติกลุ่มไม่สำเร็จ กรุณาลองใหม่");
+        alert(resp?.message || "ส่งข้อสันนิษฐานไม่สำเร็จ กรุณาลองใหม่");
         return renderStudentStage(true);
       }
-      studentPEditing[caseNum] = false;
-      playSound("fanfare");
+      playSound("pop");
       await refreshRoomState();
-    }
-
-    function changeStudentPVote(caseNum) {
-      playSound("tick");
-      studentPEditing[caseNum] = true;
-      studentPSubStep[caseNum] = 1;
-      renderStudentStage(true);
     }
 
     async function chooseStudentAQuestion(qId, ansVal, totalQuestions) {
@@ -2599,11 +2583,11 @@
       const caseNum = (stage === "1K" || stage === "2K" || stage === "3K" || stage === "1P" || stage === "2P" || stage === "3P")
         ? Number(stage[0]) : 0;
       const kSub = (stage === "1K" || stage === "2K" || stage === "3K") ? !!me["k" + caseNum + "Submitted"] : false;
-      const pSubStep = caseNum ? studentPSubStep[caseNum] : 0;
+      const pSubmitted = caseNum ? !!me.pAnswers?.["case"+caseNum]?.ensemble : false;
       const aSub = stage === "A" ? !!me.aSubmitted : false;
       const pressKey = JSON.stringify(roomState.pressAssignments || {}) + JSON.stringify(roomState.revealedCases || {});
 
-      const newSig = `${stage}|phase:${roomState.phase || "PLAYING"}|k:${kSub}|tab:${activeKTab}|pStep:${pSubStep}|aStep:${studentASubStep}|a:${aSub}|pr:${pressKey}|sc:${me.total || 0}`;
+      const newSig = `${stage}|phase:${roomState.phase || "PLAYING"}|k:${kSub}|p:${pSubmitted}|aStep:${studentASubStep}|a:${aSub}|pr:${pressKey}|sc:${me.total || 0}`;
 
       if (!forceRebuild && newSig === studentRenderedSig) {
         if (stage === "1P" || stage === "2P" || stage === "3P") {
@@ -2623,6 +2607,9 @@
         const selectedGroup = roomState.pressAssignments?.["case" + pressCase] || "";
         const speech = getPressSpeech(pressCase, selectedGroup);
         const isSpeaker = studentProfile.group === selectedGroup;
+        const myVote = me.pAnswers?.["case"+pressCase]?.ensemble || "ยังไม่ส่ง";
+        const groupVotes = roomState.groupVotes?.[selectedGroup]?.["case"+pressCase] || [];
+        const tally = ENSEMBLE_OPTIONS.map(opt=>`${opt.label} ${groupVotes.filter(v=>v.ensemble===opt.value).length} คน`).join(" · ");
         container.innerHTML = `<div class="card mobile-compact-card" style="border:3px solid ${isSpeaker?'#34d399':'#fbbf24'};padding:16px;text-align:center;">
           <div style="font-size:2.5rem">🎙️</div>
           <h2 style="color:#fbbf24;font-size:1.55rem;margin:5px 0 10px">แถลงข้อสันนิษฐาน · คดีที่ ${pressCase}</h2>
@@ -2631,7 +2618,9 @@
               <div style="color:#7dd3fc;font-weight:900;margin-bottom:7px">📄 ไกด์สคริปต์สำหรับอ่านแถลงข่าว</div>
               <p style="margin:7px 0">“จากภารกิจคดีที่ ${pressCase} กลุ่มของเราพบเบาะแสเครื่องดนตรี ได้แก่</p>
               <div style="background:#172554;border-left:5px solid #38bdf8;padding:12px;margin:9px 0;border-radius:8px;font-weight:800;color:#fff;overflow-wrap:anywhere">${escapeHtml(speech.clues)}</div>
-              <p style="margin:7px 0">เมื่อนำเบาะแสมาเปรียบเทียบกับคู่มือไขคดีวงดนตรีไทย กลุ่มของเราจึงสันนิษฐานว่าเป็นวง <strong style="color:#fbbf24">....................</strong> ครับ/ค่ะ”</p>
+              <p style="margin:7px 0">เมื่อนำเบาะแสมาเปรียบเทียบกับคู่มือไขคดี และอภิปรายกับเพื่อน ฉันขอเสนอข้อสันนิษฐานว่าเป็นวง <strong style="color:#fbbf24">${escapeHtml(myVote)}</strong> เพราะลักษณะเครื่องดนตรีสอดคล้องกับประเภทวงนี้ครับ/ค่ะ”</p>
+              <div style="border-top:1px solid #475569;margin-top:13px;padding-top:10px;font-size:.94rem;color:#bae6fd">ผลการเลือกในกลุ่ม: ${escapeHtml(tally)}</div>
+              <p style="font-size:.94rem;color:#fde68a">💬 ชวนเพื่อนอธิบายว่าเบาะแสใดช่วยสนับสนุน หรือทำให้ต้องทบทวนข้อสันนิษฐาน</p>
             </div>` : `<p style="font-size:1.3rem;line-height:1.7;color:#fff">${selectedGroup?'👂 ฟังตัวแทน':'🎲 กำลังรอคุณครูสุ่ม'}<strong style="color:#fbbf24">${selectedGroup?'กลุ่ม'+escapeHtml(selectedGroup):'กลุ่มแถลงข่าว'}</strong>${selectedGroup?' แถลงเหตุผล แล้วร่วมแลกเปลี่ยนอย่างสุภาพ':''}</p>`}
           <p style="font-size:1rem;color:#fbbf24;margin-top:13px">🔒 ยังไม่เฉลย รอจนแถลงครบทั้ง 3 คดี</p>
         </div>`;
@@ -2639,7 +2628,18 @@
       }
 
       if (stage === "REVEAL") {
-        container.innerHTML = `<div class="card" style="text-align:center;padding:30px"><div style="font-size:3rem">✉️</div><h2 style="color:var(--gold)">เปิดซองเฉลยทั้ง 3 คดี</h2><p style="font-size:1.15rem;color:#fff;line-height:1.8">👀 ดูภาพเฉลยบนจอโปรเจกเตอร์ แล้วช่วยกันสะท้อนว่าเบาะแสใดทำให้ระบุวงได้</p></div>`;
+        const correctCount = [1,2,3].filter(n=>me.pAnswers?.["case"+n]?.ensemble===CASES_DATA[n].shortAns).length;
+        container.innerHTML = `<div class="card" style="padding:15px">
+          <h2 style="color:var(--gold);text-align:center">✉️ เปิดซองเฉลยครบ 3 คดี</h2>
+          <div style="text-align:center;background:#064e3b;padding:13px;border-radius:14px;font-weight:900;font-size:1.25rem">🎯 คุณระบุชื่อวงถูก ${correctCount}/3 คดี</div>
+          ${[1,2,3].map(n=>{const guess=me.pAnswers?.["case"+n]?.ensemble||"ยังไม่ตอบ";const right=guess===CASES_DATA[n].shortAns;return `<div style="background:#102136;border:1px solid #50677d;border-radius:12px;margin:10px 0;padding:12px;color:#fff"><strong style="color:#fbbf24">คดีที่ ${n}: ${CASES_DATA[n].shortAns}</strong><div style="margin-top:5px">คำตอบของคุณ: <span style="color:${right?'#86efac':'#fda4af'}">${escapeHtml(guess)} ${right?'✅':'❌'}</span></div><img src="${resolveMediaUrl(CASES_DATA[n].image)}" alt="ภาพคดีที่ ${n}" style="width:100%;max-height:185px;object-fit:contain;margin-top:8px;border-radius:9px" onclick="openZoomModal('${resolveMediaUrl(CASES_DATA[n].image)}','คดีที่ ${n}')"></div>`;}).join('')}
+          <p style="color:#fbbf24;text-align:center;font-weight:800">ต่อไปยังมีภารกิจตัดสินใจอีก 3 สถานการณ์ รอคุณครูเริ่มด่าน</p>
+        </div>`;
+        return;
+      }
+
+      if (roomState.assessmentVersion === 1 && /^[123][KP]$/.test(stage)) {
+        container.innerHTML = `<div class="card" style="text-align:center;padding:24px;border:2px solid #fbbf24"><h2 style="color:#fbbf24">⚠️ ห้องกิจกรรมรุ่นเดิม</h2><p style="color:#fff">คำถามหมายเลขและระบบนับคะแนนรุ่นใหม่ใช้งานกับห้องที่สร้างใหม่เท่านั้น กรุณาแจ้งคุณครูสร้างห้องใหม่</p></div>`;
         return;
       }
 
@@ -2648,7 +2648,7 @@
         container.innerHTML = `<div class="card" style="text-align:center;padding:28px 18px;border:2px solid var(--gold)">
           <div style="font-size:3rem">📋</div><h2 style="color:var(--gold)">เตรียมภารกิจ: ${m.step || stage}</h2>
           <h3>${m.title || "เตรียมตัว"}</h3><p style="font-size:1.1rem;line-height:1.8">${m.instruction || "ฟังคำอธิบายจากคุณครู"}</p>
-          ${stage.endsWith("K") ? `<div style="font-size:1.3rem;font-weight:800;padding:14px;border:1px solid #64748b;border-radius:12px">ดีด · สี · ตี · เป่า · ประกอบจังหวะ</div><p>เลือกหมวดเครื่องดนตรีทั้ง 5 หมวด แล้วเลือกชื่อเครื่องที่พบ</p>` : stage.endsWith("P") ? `<p>ดูกราฟ → เลือกโครงสร้างวง → เลือกชื่อวง → ยืนยัน</p>` : `<p>อ่านคำถาม เลือกคำตอบ แล้วกดยืนยัน</p>`}
+          ${stage.endsWith("K") ? `<p>ดูคลิป → สังเกตภาพหมายเลข → เลือกชื่อเครื่องดนตรีให้ครบ → ส่งและดูคะแนน</p>` : stage.endsWith("P") ? `<p>ดูกราฟ 4 ประเภทเทียบคู่มือ → อภิปราย → เลือกชื่อวง → ส่ง</p>` : `<p>อ่านคำถาม เลือกคำตอบ แล้วกดยืนยัน</p>`}
           <p style="color:var(--gold);font-weight:800;margin-top:22px">⏳ รอคุณครูเริ่มภารกิจ</p></div>`;
         return;
       }
@@ -2671,107 +2671,58 @@
       }
 
       if (stage === "1K" || stage === "2K" || stage === "3K") {
-        const chosen = studentSelectedK[caseNum] || [];
-
+        if (roomState.phase === "VIDEO") {
+          container.innerHTML = `<div class="card" style="padding:25px;text-align:center;border:2px solid #fbbf24"><div class="busy-spinner" style="margin:5px auto 20px;width:58px;height:58px"></div><h2 style="color:#fbbf24">🎬 กำลังเปิดคลิปคดีที่ ${caseNum}</h2><p style="color:#fff">เงยหน้าดูจอครู เมื่อคลิปจบจะเปิดภาพหมายเลขและคำถามบนมือถือโดยอัตโนมัติ</p></div>`;
+          return;
+        }
+        const myCase = me.kCases?.["case"+caseNum] || studentKFeedback[caseNum] || {};
+        const details = (myCase.perQuestion?.length ? myCase : studentKFeedback[caseNum]) || myCase;
         if (kSub) {
-          container.innerHTML = `
-            <div class="card" style="text-align:center; padding:30px 18px; border:2px solid var(--success);">
-              <div style="font-size:3.2rem; margin-bottom:6px;">✅</div>
-              <h2 style="color:#34d399; margin-bottom:6px;">ส่งหลักฐานคดีที่ ${caseNum} เรียบร้อยแล้ว</h2>
-              <p style="color:#cbd5e1; font-size:0.95rem;">
-                เครื่องดนตรีที่คุณส่งเข้าทีม (${chosen.length} ชิ้น): <strong style="color:var(--gold);">${chosen.join(", ") || "บันทึกแล้ว"}</strong>
-              </p>
-              <div id="stu-k-wait-box" style="margin-top:16px; padding:12px; background:#0f172a; border-radius:12px; color:var(--gold); font-weight:700;">
-                ⏳ กำลังรอเพื่อนส่งหลักฐาน... คุณครูจะพาไปถอดรหัสหลักฐานในขั้นถัดไป
-              </div>
-            </div>
-          `;
+          container.innerHTML = `<div class="card" style="padding:17px;border:2px solid #34d399">
+            <h2 style="color:#86efac;text-align:center">✅ ตรวจเบาะแสคดีที่ ${caseNum} แล้ว</h2>
+            <div style="font-size:2rem;font-weight:900;color:#fbbf24;text-align:center;background:#102136;border-radius:12px;padding:12px">${details.correct ?? '–'} / ${details.full ?? [8,7,10][caseNum-1]} ข้อ</div>
+            ${(details.perQuestion || []).map(item=>`<div style="display:flex;justify-content:space-between;gap:10px;background:#102136;padding:9px;margin:7px 0;border-radius:9px;color:#fff"><span>หมายเลข ${item.number}: ${escapeHtml(item.selected || '–')}</span><strong style="color:${item.isCorrect?'#86efac':'#fda4af'}">${item.isCorrect?'✅ ถูก':'❌ ผิด'}</strong></div>${item.isCorrect?'':`<div style="font-size:.9rem;color:#86efac;padding-left:10px">คำตอบที่ถูก: ${escapeHtml(item.correctAnswer || '')}</div>`}`).join('')}
+            <div id="stu-k-wait-box" style="margin-top:16px;padding:12px;background:#0f172a;border-radius:12px;color:#fbbf24;text-align:center">⏳ รอเพื่อนร่วมทีม</div>
+          </div>`;
           updateStudentKWaitingCount(caseNum);
           return;
         }
-
-        const currentCatObj = INSTRUMENT_GROUPS.find(g => g.cat === activeKTab) || INSTRUMENT_GROUPS[0];
-
-        container.innerHTML = `
-          <div class="card" style="padding:16px;">
-            <div class="mission-guide-banner">
-              <div>
-                <div style="font-family:var(--font-head); font-weight:800; color:#60a5fa; font-size:1.05rem;">
-                  🔍 คดีที่ ${caseNum} (ด่านที่ 1/2) : รวบรวมหลักฐาน
-                </div>
-                <div style="font-size:0.86rem; color:#e2e8f0;">
-                  <strong>ขั้นที่ 1:</strong> เลือกหมวด ดีด / สี / ตี / เป่า / ประกอบจังหวะ แล้วเลือกเครื่องดนตรีที่พบ
-                </div>
-              </div>
-            </div>
-
-            <div style="font-size:1.2rem;font-weight:900;color:#fbbf24;text-align:center;margin:12px 0">👇 เลือกหมวดเครื่องดนตรี</div>
-            <div class="cat-tabs-bar">
-              ${INSTRUMENT_GROUPS.map(grp => {
-                const countInCat = grp.items.filter(it => chosen.indexOf(it.name) !== -1).length;
-                return `
-                  <button type="button" class="cat-tab-btn ${grp.cat === activeKTab ? 'active' : ''}" style="border-color:${grp.color}" onclick="switchStudentKTab('${grp.cat}')">
-                    <div>${grp.cat === "จังหวะ" ? "ประกอบ<br>จังหวะ" : grp.shortTab}</div>
-                    ${countInCat > 0 ? `<div class="cat-tab-count">เลือก ${countInCat}</div>` : `<div style="font-size:0.68rem; color:var(--muted);">เลือกหมวด</div>`}
-                  </button>
-                `;
-              }).join("")}
-            </div>
-
-            <div style="font-family:var(--font-head); font-size:0.92rem; font-weight:700; color:${currentCatObj.color}; margin-bottom:8px;">
-              หมวดที่เลือก: ${currentCatObj.title} (เลือกได้หลายชิ้น)
-            </div>
-
-            <div class="kahoot-inst-grid">
-              ${currentCatObj.items.map(inst => {
-                const isSel = chosen.indexOf(inst.name) !== -1;
-                return `
-                  <button type="button" class="kahoot-inst-btn ${isSel ? 'selected' : ''}" onclick="toggleInstrumentK(${caseNum}, '${inst.name}')">
-                    <span>${isSel ? '✅' : '⬜'}</span>
-                    <span>${inst.label}</span>
-                  </button>
-                `;
-              }).join("")}
-            </div>
-
-            <div style="background:#090d16; border:2px solid var(--gold); border-radius:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-              <div>
-                <div style="font-size:0.78rem; color:var(--muted);">คุณเลือกไว้ทั้งหมด</div>
-                <div style="font-family:var(--font-head); font-size:1.15rem; font-weight:800; color:var(--gold);">${chosen.length} ชิ้น</div>
-              </div>
-              <button id="btn-submit-k" class="btn btn-primary" style="padding:12px 20px; font-size:1rem;" onclick="submitStudentK(${caseNum})">
-                📤 ส่งเบาะแส (${chosen.length} ชิ้น) ➔
-              </button>
-            </div>
-          </div>
-        `;
+        if (!studentKQuestions[caseNum]) {
+          container.innerHTML = `<div class="card" style="text-align:center;padding:25px"><h2 style="color:#fbbf24">🔍 กำลังเปิดแฟ้มคำถามคดีที่ ${caseNum}</h2><p>${studentKError[caseNum] ? escapeHtml(studentKError[caseNum]) : '⏳ กำลังโหลดตัวเลือกตามหมายเลข…'}</p>${studentKError[caseNum]?`<button class="btn btn-primary" onclick="loadStudentKQuestions(${caseNum})">🔄 ลองอีกครั้ง</button>`:'<div class="busy-spinner" style="margin:15px auto;width:48px;height:48px"></div>'}</div>`;
+          if (!studentKLoading[caseNum] && !studentKError[caseNum]) loadStudentKQuestions(caseNum);
+          return;
+        }
+        const questions = studentKQuestions[caseNum];
+        const selected = studentSelectedK[caseNum] || {};
+        const answered = questions.filter(q=>!!selected[q.number]).length;
+        container.innerHTML = `<div class="card mobile-compact-card">
+          <h2 style="color:#fbbf24;margin:0 0 8px">🔍 คดีที่ ${caseNum} · รวบรวมหลักฐาน</h2>
+          <p style="color:#fff;margin:5px 0 12px">ดูหมายเลขบนภาพ แล้วเลือกชื่อเครื่องดนตรีให้ตรงกัน</p>
+          <img src="${resolveMediaUrl(CASES_DATA[caseNum].image)}" alt="ภาพเบาะแสคดีที่ ${caseNum} มีหมายเลขกำกับ" style="display:block;width:100%;max-height:240px;object-fit:contain;background:#0f172a;border-radius:12px;cursor:zoom-in" onclick="openZoomModal('${resolveMediaUrl(CASES_DATA[caseNum].image)}','ภาพเบาะแสคดีที่ ${caseNum}')">
+          <p style="text-align:center;color:#7dd3fc;font-size:.9rem;margin:7px 0">🔎 แตะภาพเพื่อขยาย · ตอบแล้ว ${answered}/${questions.length} ข้อ</p>
+          ${questions.map(q=>`<div class="evidence-question"><h3>📌 หมายเลข ${String(q.number).padStart(2,'0')} คือเครื่องดนตรีใด?</h3><div class="evidence-options">${q.options.map((opt,i)=>`<button type="button" class="evidence-option ${selected[q.number]===opt?'selected':''}" aria-pressed="${selected[q.number]===opt}" onclick="chooseStudentKAnswer(${caseNum},${q.number},${i})">${['ก','ข','ค'][i]}. ${escapeHtml(opt)} ${selected[q.number]===opt?'✓':''}</button>`).join('')}</div></div>`).join('')}
+          <div class="mobile-sticky-submit"><button id="btn-submit-k" class="btn btn-success" style="width:100%;font-size:1.18rem;padding:15px" ${answered<questions.length||isSubmittingNow?'disabled':''} onclick="submitStudentK(${caseNum})">📤 ส่งคำตอบและดูคะแนน (${answered}/${questions.length})</button></div>
+        </div>`;
         return;
       }
 
       if (stage === "1P" || stage === "2P" || stage === "3P") {
         const g = studentProfile.group;
         const curVote = studentVoteP[caseNum];
-        const stepNow = studentPSubStep[caseNum] || 1;
         const sentAlready = !!me.pAnswers?.["case" + caseNum]?.ensemble;
-        if (sentAlready && !curVote.ensemble) {
-          curVote.structure = me.pAnswers["case" + caseNum].structure || "";
+        if (sentAlready) {
           curVote.ensemble = me.pAnswers["case" + caseNum].ensemble || "";
         }
-        const showingStatus = stepNow === 3 || (sentAlready && !studentPEditing[caseNum]);
         container.innerHTML = `
           <div class="card mobile-compact-card">
             <h2 style="font-size:1.24rem;color:#fbbf24;margin:0 0 7px">🧩 คดีที่ ${caseNum} · ถอดรหัสหลักฐานกลุ่ม${g}</h2>
             <div id="stu-p-live-chart"></div>
-            ${showingStatus ? `<div id="stu-p-live-vote-status"></div>` : `
-              <div style="font-weight:900;color:#fff;margin:9px 0 7px;font-size:1.08rem">1. เลือกโครงสร้างวง <span style="color:#7dd3fc">(กด 1 ข้อ)</span></div>
-              <div style="display:grid;gap:6px">
-                ${STRUCTURE_OPTIONS.map((opt,i) => `<button type="button" class="compact-mobile-choice ${curVote.structure === opt.value ? 'selected' : ''}" onclick="chooseStudentPStructure(${caseNum},'${opt.value}')">${curVote.structure===opt.value?'✅':'◯'} ${["เครื่องตี + ปี่","เครื่องดีด + เครื่องสี + ขลุ่ยเพียงออ","ครบ ดีด สี ตี เป่า"][i]}</button>`).join("")}
-              </div>
-              <div style="font-weight:900;color:#fff;margin:13px 0 7px;font-size:1.08rem">2. เลือกชื่อวง <span style="color:#7dd3fc">(กด 1 วง)</span></div>
+            ${sentAlready ? `<div style="background:#064e3b;border:2px solid #34d399;padding:14px;border-radius:12px;color:#fff;text-align:center"><div style="font-size:1.2rem;font-weight:900">✅ ส่งข้อสันนิษฐานแล้ว</div><p>ฉันเลือก <strong style="color:#fbbf24">${escapeHtml(curVote.ensemble)}</strong></p><p style="font-size:.9rem">ดูผลเลือกของเพื่อนในทีมด้านล่าง เพื่อร่วมกันอภิปรายเหตุผล</p></div><div id="stu-p-live-vote-status"></div>` : `
+              <div style="font-weight:900;color:#fff;margin:13px 0 7px;font-size:1.1rem">เลือกชื่อวงดนตรีไทย 1 วง</div>
               <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
                 ${ENSEMBLE_OPTIONS.map(opt => `<button type="button" class="compact-mobile-choice ${curVote.ensemble===opt.value?'selected':''}" aria-pressed="${curVote.ensemble===opt.value}" style="text-align:center;padding:11px 3px;font-size:.91rem;border-top:5px solid ${opt.colorClass==='kahoot-red'?'#ef4444':opt.colorClass==='kahoot-blue'?'#3b82f6':'#eab308'}" onclick="chooseStudentPEnsembleAndSubmit(${caseNum},'${opt.value}')">${curVote.ensemble===opt.value?'✅':opt.icon}<br>${opt.label}</button>`).join("")}
               </div>
-              <div class="mobile-sticky-submit"><button type="button" class="btn btn-success" style="width:100%;font-size:1.15rem;padding:14px" ${!curVote.structure||!curVote.ensemble||isSubmittingNow?'disabled':''} onclick="confirmStudentPVote(${caseNum})">📤 ยืนยันส่งมติกลุ่ม</button></div>
+              <div class="mobile-sticky-submit"><button type="button" class="btn btn-success" style="width:100%;font-size:1.15rem;padding:14px" ${!curVote.ensemble||isSubmittingNow?'disabled':''} onclick="confirmStudentPVote(${caseNum})">${isSubmittingNow?'⏳ กำลังส่งข้อสันนิษฐาน…':'📤 ส่งข้อสันนิษฐานของฉัน'}</button></div>
             `}
           </div>
         `;
@@ -2830,66 +2781,30 @@
       const g = studentProfile.group;
       const cluesMap = (roomState.groupClues && roomState.groupClues[g] && roomState.groupClues[g][caseKey]) || {};
       const votesList = (roomState.groupVotes && roomState.groupVotes[g] && roomState.groupVotes[g][caseKey]) || [];
-
       const chartEl = document.getElementById("stu-p-live-chart");
       if (chartEl) {
-        const memberCount = (roomState.students || []).filter(s => s.group === g).length;
-        const counts = {"ดีด":0,"สี":0,"ตี":0,"เป่า":0,"จังหวะ":0};
+        const counts = {"ดีด":0,"สี":0,"ตี":0,"เป่า":0};
         Object.entries(cluesMap).forEach(([inst,count]) => { const cat = LOCAL_CAT_MAP[inst]; if (cat in counts) counts[cat] += Number(count) || 0; });
         const maxCount = Math.max(1, ...Object.values(counts));
-        const hasData = Object.values(counts).some(v => v > 0);
-        chartEl.innerHTML = `<div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:9px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong style="color:#7dd3fc;font-size:1rem">📊 เบาะแส 5 หมวด (${memberCount} คน)</strong><button type="button" class="btn btn-secondary btn-sm" style="padding:5px 9px" onclick="toggleStudentPGraph(${caseNum})">${studentPGraphCollapsed[caseNum]?'▼ ดูกราฟ':'▲ พับกราฟ'}</button></div>
-          ${studentPGraphCollapsed[caseNum] ? '' : (hasData ? `<div style="display:grid;gap:5px;margin-top:8px">${INSTRUMENT_GROUPS.map(cat => `<div style="display:flex;align-items:center;gap:7px"><span style="width:90px;font-size:.82rem;font-weight:700;color:#fff">${cat.cat==='จังหวะ'?'ประกอบจังหวะ':cat.title}</span><div class="micro-bar"><span style="width:${counts[cat.cat]/maxCount*100}%;background:${cat.color}"></span></div><strong style="width:42px;text-align:right;font-size:.85rem;color:#fff">${counts[cat.cat]} ครั้ง</strong></div>`).join('')}</div>` : '<p style="color:#fbbf24;font-size:.91rem;margin:8px 0">⏳ รอสมาชิกส่งเบาะแส</p>')}
-          <div style="color:#94a3b8;font-size:.76rem;margin-top:7px">นับจำนวนครั้งที่สมาชิกเลือกเครื่องในแต่ละหมวด ไม่ใช่จำนวนคน</div>
-        </div>`;
+        chartEl.innerHTML = `<div class="p-analysis-grid" style="margin-bottom:12px">
+          <div class="p-analysis-panel"><h3>📊 กราฟหลักฐาน</h3>
+            ${P_GRAPH_CATEGORIES.map(cat=>`<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><strong style="width:35px;color:${cat.color}">${cat.cat}</strong><div class="micro-bar"><span style="width:${counts[cat.cat]/maxCount*100}%;background:${cat.color}"></span></div><strong style="color:#fff;min-width:15px">${counts[cat.cat]}</strong></div>`).join('')}
+            <div style="color:#cbd5e1;font-size:.82rem;margin-top:8px">เป่า: ${caseNum===1?'ปี่ใน':'ขลุ่ยเพียงออ'}<br>ไม่นับเครื่องประกอบจังหวะ</div>
+          </div>
+          <div class="p-analysis-panel"><h3>🗂️ คู่มือไขคดี</h3>
+            <div class="p-reference-line"><strong>🟥 ปี่พาทย์</strong> · เครื่องตี + ปี่</div>
+            <div class="p-reference-line"><strong>🟦 เครื่องสาย</strong> · ดีด + สี + ขลุ่ย</div>
+            <div class="p-reference-line"><strong>🟨 มโหรี</strong> · ดีด + สี + ตี + เป่า</div>
+          </div>
+        </div><p style="font-size:.92rem;color:#bae6fd;margin:2px 0 11px">💬 เปรียบเทียบกราฟกับคู่มือ แล้วอภิปรายเหตุผลกับเพื่อนก่อนเลือกวง</p>`;
       }
-
       const voteStatusEl = document.getElementById("stu-p-live-vote-status");
       if (voteStatusEl) {
-        const validVotes = votesList.filter(v => v.structure && v.ensemble);
-        const totalMembers = votesList.length || 1;
-        const isUnanimous = validVotes.length === totalMembers && totalMembers > 0 &&
-          validVotes.every(v => v.ensemble === validVotes[0].ensemble);
-
-        const tally = { "วงปี่พาทย์": [], "วงเครื่องสาย": [], "วงมโหรี": [], "ยังไม่โหวต": [] };
-        votesList.forEach(v => {
-          if (v.ensemble && tally[v.ensemble]) tally[v.ensemble].push(`เลขที่ ${v.number}`);
-          else tally["ยังไม่โหวต"].push(`เลขที่ ${v.number}`);
-        });
-
-        const curVote = studentVoteP[caseNum];
-
-        voteStatusEl.innerHTML = `
-          <div style="background:${isUnanimous ? 'rgba(16,185,129,0.18)' : 'rgba(245,158,11,0.14)'}; border:2px solid ${isUnanimous ? '#10b981' : '#f59e0b'}; border-radius:14px; padding:16px;">
-            ${isUnanimous ? `
-              <div style="text-align:center;">
-                <div style="font-size:2.6rem;">🎉🔒</div>
-                <div style="font-weight:800; color:#34d399; font-size:1.2rem;">
-                  กลุ่มมีมติร่วมกันแล้ว! สมาชิกกลุ่ม${g} เห็นตรงกันครบ ${totalMembers} คน
-                </div>
-                <div style="font-size:0.95rem; color:#e2e8f0; margin-top:6px;">
-                  กลุ่มของคุณสรุปว่าเป็น <strong style="color:var(--gold);">${validVotes[0]?.ensemble || curVote.ensemble}</strong><br>
-                  👀 เงยหน้าดูจอคุณครูเพื่อไปคดีถัดไปได้เลย!
-                </div>
-                <button class="btn btn-secondary" style="width:100%;margin-top:11px" onclick="changeStudentPVote(${caseNum})">✏️ กดเปลี่ยนคำตอบของฉัน (ก่อนครูเปลี่ยนด่าน)</button>
-              </div>
-            ` : `
-              <div style="font-weight:800; color:#fbbf24; font-size:1.05rem; margin-bottom:6px;">
-                ⏳ รอให้คนในกลุ่มเลือกตรงกันครบทุกคน (โหวตแล้ว ${validVotes.length}/${totalMembers} คน)
-              </div>
-              <div style="font-size:0.88rem; color:#e2e8f0; line-height:1.65; background:#090d16; padding:10px 12px; border-radius:10px; margin-bottom:10px;">
-                • <strong>วงปี่พาทย์:</strong> ${tally["วงปี่พาทย์"].length} คน ${tally["วงปี่พาทย์"].length ? '(' + tally["วงปี่พาทย์"].join(", ") + ')' : ''}<br>
-                • <strong>วงเครื่องสาย:</strong> ${tally["วงเครื่องสาย"].length} คน ${tally["วงเครื่องสาย"].length ? '(' + tally["วงเครื่องสาย"].join(", ") + ')' : ''}<br>
-                • <strong>วงมโหรี:</strong> ${tally["วงมโหรี"].length} คน ${tally["วงมโหรี"].length ? '(' + tally["วงมโหรี"].join(", ") + ')' : ''}<br>
-                ${tally["ยังไม่โหวต"].length ? `• <span style="color:#f87171;">กำลังรอเลขที่: ${tally["ยังไม่โหวต"].join(", ")} กดโหวต</span>` : ''}
-              </div>
-              <button class="btn btn-secondary" style="width:100%;" onclick="changeStudentPVote(${caseNum})">
-                🔄 กดเปลี่ยนคำตอบของฉัน (เพื่อให้ตรงกับมติกลุ่ม)
-              </button>
-            `}
-          </div>
-        `;
+        const answered = votesList.filter(v=>!!v.ensemble);
+        const total = (roomState.students || []).filter(s=>s.group===g).length;
+        voteStatusEl.innerHTML = `<div style="background:#122a41;border:1px solid #4b7288;border-radius:12px;padding:13px;margin-top:10px"><h3 style="color:#fbbf24;margin:0 0 7px">📊 ผลเลือกของกลุ่ม${g} · ส่งแล้ว ${answered.length}/${total} คน</h3>
+          ${ENSEMBLE_OPTIONS.map(opt=>`<div class="vote-result-bar"><span>${opt.icon} ${opt.label}</span><strong>${answered.filter(v=>v.ensemble===opt.value).length} คน</strong></div>`).join('')}
+          <p style="color:#bae6fd;font-size:.9rem;margin-bottom:0">ไม่มีการเปิดชื่อผู้ตอบหรือบังคับให้โหวตเหมือนกัน · แลกเปลี่ยนเหตุผลในทีม</p></div>`;
       }
     }
 
@@ -2898,8 +2813,8 @@
      ********************************************************************/
     const K_CASE_LIMITS = {
       case1: { min: 6, full: 8, label: "ปี่พาทย์" },
-      case2: { min: 5, full: 6, label: "เครื่องสาย" },
-      case3: { min: 7, full: 9, label: "มโหรี" }
+      case2: { min: 5, full: 7, label: "เครื่องสาย" },
+      case3: { min: 7, full: 10, label: "มโหรี" }
     };
 
     function getKCaseInfo(student, caseNumber) {
@@ -2913,6 +2828,7 @@
     }
 
     function hasPassedK(student) {
+      if (roomState.assessmentVersion === 2) return hasCompletedK(student) && Number(student?.kCorrectTotal || 0) >= 18;
       return hasCompletedK(student) && [1, 2, 3].every(n => getKCaseInfo(student, n).passed);
     }
 
@@ -2948,6 +2864,13 @@
       const members = (roomState.students || []).filter(s => s.group === groupName);
       const votes = roomState.groupVotes?.[groupName]?.[key] || [];
       const submitted = votes.filter(v => String(v.ensemble || "").trim());
+      if (roomState.assessmentVersion === 2) {
+        const correctCount = submitted.filter(v=>v.ensemble === CASES_DATA[caseNumber].shortAns).length;
+        const tally = ENSEMBLE_OPTIONS.map(opt=>({name:opt.value,count:submitted.filter(v=>v.ensemble===opt.value).length})).sort((a,b)=>b.count-a.count);
+        return {name:submitted.length?tally[0].name:"ยังไม่ส่ง",submitted:submitted.length,
+          memberCount:members.length,correctCount,unanimous:false,
+          correct:submitted.length>0 && correctCount===submitted.length};
+      }
       const unanimous = members.length > 0 && submitted.length === members.length &&
         submitted.every(v => v.ensemble === submitted[0].ensemble);
       return {
@@ -2964,7 +2887,7 @@
         return "🌟 ยอดเยี่ยมมาก! คุณมีทักษะการสังเกตเครื่องดนตรีไทยแม่นยำ ร่วมระดมสมองสังเคราะห์โครงสร้างวงกับเพื่อนได้ดีเยี่ยม และเลือกใช้วงดนตรีตามโอกาสได้อย่างเหมาะสม";
       }
       const tips = [];
-      if (!kPassed) tips.push("ทบทวนเครื่องดนตรีแต่ละวงให้ผ่านครบ ปี่พาทย์ 6/8 เครื่องสาย 5/6 และมโหรี 7/9");
+      if (!kPassed) tips.push(roomState.assessmentVersion===2 ? "ทบทวนชื่อเครื่องดนตรีตามหมายเลขทั้ง 25 ข้อ ให้ถูกอย่างน้อย 18 ข้อ" : "ทบทวนเครื่องดนตรีแต่ละวงให้ผ่านครบ ปี่พาทย์ 6/8 เครื่องสาย 5/6 และมโหรี 7/9");
       if (scoreP < 4) tips.push("ฝึกจำแนกชื่อวงปี่พาทย์ เครื่องสาย และมโหรีให้ถูกอย่างน้อย 2 วง");
       if (scoreA < 2) tips.push("ทบทวนความเหมาะสมของโทนเสียงวงดนตรีไทยกับประเภทลักษณะงาน");
       return "💡 พยายามได้ดีมาก! คำแนะนำ: " + tips.join(" และ ");
@@ -2983,7 +2906,7 @@
               <strong style="color:#fbbf24;font-size:1.04rem">📁 คดีที่ ${n}</strong>
               <div style="color:#fff">ข้อสันนิษฐานของฉัน: <strong>${escapeHtml(p)}</strong></div>
               <div style="color:#86efac">เฉลย: ${escapeHtml(CASES_DATA[n].shortAns)}</div>
-              <div style="color:#cbd5e1;font-size:.85rem;margin-top:5px">เครื่องดนตรีที่ฉันเลือก: ${escapeHtml(sel.join(' · ') || 'ไม่มีข้อมูล')}</div>
+              <div style="color:#cbd5e1;font-size:.85rem;margin-top:5px">คำตอบที่ฉันเลือกตามหมายเลข: ${escapeHtml(sel.join(' · ') || 'ไม่มีข้อมูล')}</div>
             </div>`; }).join("")}
             <div style="background:#172554;padding:12px;border-radius:12px;font-size:.91rem;line-height:1.8;color:#fff"><strong style="color:#fbbf24">📚 ความรู้ที่ควรจดจำ</strong><br>🟥 ปี่พาทย์: เครื่องตี + ปี่<br>🟦 เครื่องสาย: ดีด + สี + ขลุ่ยเพียงออ<br>🟨 มโหรี: ดีด + สี + ตี + เป่า (ครบ 4 ประเภท)</div>
             <div style="background:#1e293b;padding:11px;border-radius:12px;margin-top:9px;font-size:.85rem;line-height:1.75;color:#fff"><strong style="color:#fbbf24">🎯 เลือกวงให้เหมาะกับโอกาส</strong><br>งานโรงเรียนที่ต้องการครบ 4 ประเภท → มโหรี<br>พิธีไหว้ครูเพลงหน้าพาทย์ → ปี่พาทย์<br>ห้องประชุมเล็ก บรรเลงคลอเบา ๆ → เครื่องสาย</div>
@@ -2998,7 +2921,7 @@
       const fromServer = student?.kCases?.["case"+caseNum]?.selected;
       if (Array.isArray(fromServer)) return fromServer;
       // ห้ามนำร่างคำตอบของมือถือครู/นักเรียนคนอื่นไปใส่แฟ้มรายบุคคล
-      return studentProfile?.studentId === student?.studentId ? (studentSelectedK[caseNum] || []) : [];
+      return studentProfile?.studentId === student?.studentId ? Object.keys(studentSelectedK[caseNum] || {}).sort((a,b)=>Number(a)-Number(b)).map(k=>studentSelectedK[caseNum][k]) : [];
     }
 
     // ใช้ตัววาดเดียวกันทั้งดาวน์โหลดบนมือถือและ ZIP ทั้งห้อง ไม่สร้างแฟ้มคนละแบบ
@@ -3273,6 +3196,8 @@
 
     async function teacherSetStage(newStage) {
       if (!currentPin || !teacherRoomReady) return alert("⚠️ กรุณาสร้างห้องใหม่ หรือโหลดห้องที่มีอยู่ก่อน");
+      if (roomState.assessmentVersion === 1 && /^[123][KP]$/.test(newStage))
+        return alert("⚠️ ห้องนี้สร้างก่อนปรับระบบคำถาม 25 ข้อ กรุณาสร้างห้องใหม่เพื่อเริ่มเกมรุ่นล่าสุด");
       await withTeacherLoading("กำลังเปลี่ยนหน้าภารกิจ…", async () => {
         const needsIntro = /^[123][KP]$/.test(newStage) || newStage === "A";
         const phase = needsIntro ? "PREPARE" : "PLAYING";
@@ -3288,6 +3213,7 @@
         syncBGMForStage();
         teacherRenderedSig = "";
         await refreshRoomState();
+        if (newStage === "REVEAL") { playSound("fanfare"); launchConfetti(); }
         return true;
       });
     }
@@ -3298,15 +3224,15 @@
       const meta = STAGE_META[stage] || {};
       runMissionCountdown(meta.step || stage,meta.title || "เริ่มภารกิจ",meta.instruction || "",async()=>{
         await withTeacherLoading("กำลังเปิดภารกิจ…", async () => {
-          const resp = await callGasApi({action:"setStage",pin:currentPin,stage,phase:"PLAYING"});
+          const startingPhase = stage.endsWith("K") ? "VIDEO" : "PLAYING";
+          const resp = await callGasApi({action:"setStage",pin:currentPin,stage,phase:startingPhase});
           if (!resp || resp.status !== "ok") throw new Error("เริ่มภารกิจไม่สำเร็จ");
-          roomState.phase = "PLAYING";
+          roomState.phase = startingPhase;
           pendingMissionStage = null;
           if (stage.endsWith("K")) {
             teacherMediaMode[Number(stage[0])] = "VIDEO";
             isCinemaMode = true;
             pauseBGMForClip();
-            startTeacherTimer(120);
           } else if (stage.endsWith("P")) startTeacherTimer(90);
           else if (stage === "A") startTeacherTimer(180);
           teacherRenderedSig = "";
@@ -3323,7 +3249,7 @@
     }
 
     function teacherNextStage() {
-      if (roomState.phase === "PREPARE") return;
+      if (roomState.phase === "PREPARE" || roomState.phase === "VIDEO") return;
       const cur = roomState.stage || "LOBBY";
       const idx = STAGE_ORDER.indexOf(cur);
       const nextIdx = (idx + 1) < STAGE_ORDER.length ? (idx + 1) : idx;
@@ -3340,7 +3266,12 @@
     function switchCaseMedia(caseNum, mode) {
       playSound("tick");
       teacherMediaMode[caseNum] = mode;
-      if (mode === "IMAGE") resumeBGMAfterClip();
+      if (mode === "IMAGE") {
+        resumeBGMAfterClip();
+        if (roomState.stage === caseNum + "K" && roomState.phase === "VIDEO") {
+          finishCaseVideo(caseNum);
+        }
+      }
       renderTeacherStage(true);
     }
 
@@ -3348,6 +3279,22 @@
       resumeBGMAfterClip();
       teacherMediaMode[caseNum] = "IMAGE";
       renderTeacherStage(true);
+      if (roomState.stage === caseNum + "K" && roomState.phase === "VIDEO") finishCaseVideo(caseNum);
+    }
+
+    let videoUnlockBusy = false;
+    async function finishCaseVideo(caseNum) {
+      if (videoUnlockBusy || roomState.stage !== caseNum + "K" || roomState.phase !== "VIDEO") return;
+      videoUnlockBusy = true;
+      try {
+        const resp = await callGasApi({action:"setStage",pin:currentPin,stage:caseNum+"K",phase:"PLAYING"});
+        if (!resp || resp.status !== "ok") throw new Error(resp?.message || "เปิดรับคำตอบไม่สำเร็จ");
+        roomState.phase = "PLAYING";
+        startTeacherTimer(120);
+        await refreshRoomState();
+      } catch (e) {
+        alert("⚠️ " + e.message + " กรุณากด ‘ดูภาพเบาะแส’ อีกครั้ง");
+      } finally { videoUnlockBusy = false; }
     }
 
     let pressRolling = false;
@@ -3386,20 +3333,6 @@
       }
     }
 
-    async function teacherRevealCase(caseKey) {
-      playSound("fanfare");
-      launchConfetti();
-      if (!roomState.revealedCases) roomState.revealedCases = {};
-      roomState.revealedCases[caseKey] = true;
-      teacherRenderedSig = "";
-      renderTeacherStage(true);
-      const cNum = Number(caseKey.replace("case", ""));
-      const cData = CASES_DATA[cNum];
-      if (cData) openZoomModal(resolveMediaUrl(cData.image), "เฉลย: " + cData.fullAns);
-      const resp = await callGasApi({ action: "setStage", pin: currentPin, revealCase: caseKey });
-      if (!resp || resp.status !== "ok") alert("บันทึกการเปิดซองไม่สำเร็จ กรุณาลองอีกครั้ง");
-    }
-
     function resolveMediaUrl(relPath) {
       if (!MEDIA_BASE_URL) return relPath;
       const base = MEDIA_BASE_URL.endsWith("/") ? MEDIA_BASE_URL : MEDIA_BASE_URL + "/";
@@ -3431,7 +3364,7 @@
       nextBtn.textContent = meta.nextLabel || "⏭️ ถัดไป";
       nextBtn.title = meta.nextLabel || "ไปขั้นถัดไป";
       nextBtn.style.display = stage === "SUMMARY" ? "none" : "inline-flex";
-      nextBtn.disabled = (stage === "LOBBY" && !teacherRoomReady) || roomState.phase === "PREPARE";
+      nextBtn.disabled = (stage === "LOBBY" && !teacherRoomReady) || ["PREPARE","VIDEO"].includes(roomState.phase);
 
       let isAllReady = false;
       if (stage === "1K" || stage === "2K" || stage === "3K") {
@@ -3441,19 +3374,8 @@
       } else if (stage === "1P" || stage === "2P" || stage === "3P") {
         const cNum = Number(stage[0]);
         const cKey = "case" + cNum;
-        let unanimousGroups = 0;
-        let activeGroups = 0;
-        ["ดีด", "สี", "ตี", "เป่า"].forEach(g => {
-          const votes = (roomState.groupVotes && roomState.groupVotes[g] && roomState.groupVotes[g][cKey]) || [];
-          if (votes.length > 0) {
-            activeGroups++;
-            const valid = votes.filter(v => v.structure && v.ensemble);
-            const unan = valid.length === votes.length &&
-              valid.every(v => v.ensemble === valid[0].ensemble);
-            if (unan) unanimousGroups++;
-          }
-        });
-        isAllReady = activeGroups > 0 && unanimousGroups === activeGroups;
+        const doneCount = students.filter(s=>s.pAnswers?.[cKey]?.ensemble).length;
+        isAllReady = students.length > 0 && doneCount === students.length;
       } else if (stage === "A") {
         const doneA = students.filter(s => s.aSubmitted).length;
         isAllReady = students.length > 0 && doneA === students.length;
@@ -3466,7 +3388,7 @@
     function buildTeacherSubmissionStatus(stage, showGroups = false) {
       const students = roomState.students || [];
       const done = students.filter(s => /^[123]K$/.test(stage) ? s["k" + stage[0] + "Submitted"] :
-        /^[123]P$/.test(stage) ? (s.pAnswers?.["case" + stage[0]]?.structure && s.pAnswers?.["case" + stage[0]]?.ensemble) : s.aSubmitted).length;
+        /^[123]P$/.test(stage) ? s.pAnswers?.["case" + stage[0]]?.ensemble : s.aSubmitted).length;
       const complete = students.length > 0 && done === students.length;
       const groups = showGroups ? ["ดีด","สี","ตี","เป่า"].map(g => {
         const members = students.filter(s => s.group === g);
@@ -3482,12 +3404,15 @@
         const gDone = gAll.filter(s => s["k" + caseNum + "Submitted"]);
         const gPending = gAll.filter(s => !s["k" + caseNum + "Submitted"]);
         const allSent = gAll.length > 0 && gPending.length === 0;
+        const average = gDone.length ? (gDone.reduce((sum,s)=>sum+Number(getKCaseInfo(s,caseNum).correct || 0),0)/gDone.length).toFixed(1) : "–";
+        const full = [8,7,10][caseNum-1];
         return `
           <div style="background:#0f172a; padding:10px 12px; border-radius:10px; border:2px solid ${allSent ? '#10b981' : '#334155'};">
             <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.95rem;">
               <span>กลุ่ม${g}</span>
-              <span style="color:${allSent ? '#34d399' : 'var(--gold)'};">${gDone.length}/${gAll.length} คน</span>
+              <span style="color:${allSent ? '#34d399' : 'var(--gold)'};">ส่งแล้ว ${gDone.length}/${gAll.length}</span>
             </div>
+            <div style="font-weight:850;color:#86efac;font-size:1.06rem;margin-top:5px">คะแนนเฉลี่ยผู้ส่ง: ${average}/${full}</div>
             <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">
               ${allSent ? '✅ ส่งครบทุกคนแล้ว!' : (gPending.length ? `⏳ รอเลขที่: ${gPending.map(p => p.number).join(", ")}` : 'ยังไม่มีสมาชิก')}
             </div>
@@ -3523,13 +3448,13 @@
       if (stage !== "LOBBY" && stage !== "SUMMARY" && roomState.phase === "PREPARE") {
         teacherRenderedSig = "";
         const briefSteps = stage.endsWith("K") ? [
-          "สังเกตเครื่องดนตรีจากคลิปและภาพเบาะแส",
-          "เลือกหมวดเครื่องดนตรีและระบุชื่อเครื่องดนตรีที่พบ",
-          "ตรวจสอบคำตอบ แล้วกดส่งหลักฐาน"
+          "ชมคลิปคดีนี้ แล้วระบบแสดงภาพเบาะแสหมายเลขโดยอัตโนมัติ",
+          "เลือกชื่อเครื่องดนตรีจาก 3 ตัวเลือกให้ตรงกับแต่ละหมายเลข",
+          "กดส่งแล้วรู้ผลถูก–ผิดและคะแนนของตนเองทันที"
         ] : stage.endsWith("P") ? [
-          "ศึกษากราฟสรุปหลักฐานเครื่องดนตรีของกลุ่ม",
-          "ระดมสมอง เปรียบเทียบหลักฐานกับคู่มือไขคดีวงดนตรีไทย",
-          "เลือกโครงสร้างและชื่อวง แล้วกดยืนยันคำตอบ"
+          "ดูกราฟ 4 ประเภทเทียบกับคู่มือไขคดี",
+          "อภิปรายเหตุผลกับสมาชิกในกลุ่ม",
+          "เลือกชื่อวงเพียง 1 วง แล้วกดส่งเพื่อดูผลเลือกของกลุ่ม"
         ] : [
           "อ่านสถานการณ์ทั้ง 3 ข้อบนมือถือ",
           "เลือกวงดนตรีไทยที่เหมาะสมกับแต่ละสถานการณ์",
@@ -3568,16 +3493,18 @@
       }
 
       if (stage === "REVEAL") {
-        const sig = `${stage}|${JSON.stringify(roomState.revealedCases || {})}`;
+        const sig = stage;
         if (!forceRebuild && teacherRenderedSig === sig) return;
         teacherRenderedSig = sig;
-        container.innerHTML = `<div class="card" style="padding:28px;text-align:center">
-          <h1 class="projector-hero" style="color:#fbbf24;margin:0 0 18px">✉️ เปิดซองเฉลยทั้ง 3 คดี</h1>
-          <p class="projector-body" style="margin:0 0 20px">เปิดภาพทีละคดี หลังจากทุกกลุ่มได้แสดงข้อสันนิษฐานแล้ว</p>
-          <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px">
-          ${[1,2,3].map(n => { const data = CASES_DATA[n], key = 'case'+n, revealed = !!roomState.revealedCases?.[key]; return `<div style="background:#0f172a;border:2px solid #fbbf24;border-radius:16px;padding:20px;text-align:center">
-            <div style="font-size:2.1rem;color:#fff;font-weight:900">คดีที่ ${n}</div>
-            ${revealed ? `<img src="${resolveMediaUrl(data.image)}" alt="ภาพเฉลย" style="max-height:190px;max-width:100%;border-radius:12px;object-fit:contain;cursor:zoom-in" onclick="openZoomModal('${resolveMediaUrl(data.image)}','เฉลย: ${data.fullAns}')"><div style="font-size:1.5rem;color:#34d399;font-weight:900;margin:10px">${data.fullAns}</div><button class="btn btn-primary" onclick="openZoomModal('${resolveMediaUrl(data.image)}','เฉลย: ${data.fullAns}')">⛶ ดูภาพเต็มจอ</button>` : `<div style="font-size:5rem;padding:22px">✉️</div><button class="btn btn-success" style="font-size:1.4rem;padding:17px 24px" onclick="teacherRevealCase('${key}')">🔓 เปิดซองคดีที่ ${n}</button>`}
+        container.innerHTML = `<div class="card" style="padding:24px;text-align:center">
+          <h1 class="projector-hero" style="color:#fbbf24;margin:0 0 10px">✉️ เฉลยพร้อมกันทั้ง 3 คดี</h1>
+          <p style="font-size:1.25rem;color:#fff;margin:0 0 18px">เทียบเบาะแสจากภาพกับลักษณะการประสมเครื่องดนตรี</p>
+          <div class="grid-2" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+          ${[1,2,3].map(n => { const data = CASES_DATA[n]; return `<div style="background:#0f172a;border:2px solid #fbbf24;border-radius:16px;padding:12px;text-align:center;min-width:0">
+            <div style="font-size:clamp(1.2rem,2vw,2rem);color:#fff;font-weight:900">คดีที่ ${n}</div>
+            <img src="${resolveMediaUrl(data.image)}" alt="ภาพคดีที่ ${n}" style="height:clamp(145px,22vh,255px);width:100%;border-radius:12px;object-fit:contain;cursor:zoom-in" onclick="openZoomModal('${resolveMediaUrl(data.image)}','เฉลย: ${data.fullAns}')">
+            <div style="font-size:clamp(1.12rem,1.65vw,1.8rem);color:#86efac;font-weight:900;margin:10px 0">${data.fullAns}</div>
+            <button class="btn btn-secondary btn-sm" onclick="openZoomModal('${resolveMediaUrl(data.image)}','เฉลย: ${data.fullAns}')">🔍 ขยายภาพ</button>
           </div>`; }).join("")}
           </div>
         </div>`;
@@ -3595,6 +3522,8 @@
           if (liveGrid) liveGrid.innerHTML = buildTeacherKGroupStatusHTML(caseNum);
           const cinemaStatus = document.getElementById("teacher-k-cinema-status");
           if (cinemaStatus) cinemaStatus.innerHTML = buildTeacherSubmissionStatus(stage, true);
+          const regularStatus = document.getElementById("teacher-k-submission-summary");
+          if (regularStatus) regularStatus.innerHTML = buildTeacherSubmissionStatus(stage);
           return;
         }
         teacherRenderedSig = sig;
@@ -3607,7 +3536,10 @@
             <div class="cinema-overlay">
               <div class="cinema-overlay-header">
                 <span class="cinema-title">🕵️‍♂️ ภารกิจสืบพยานหลักฐานวิดีโอ : คดีที่ ${caseNum}</span>
-                <button class="btn btn-secondary btn-sm" onclick="toggleCinemaMode()">🗗 ย่อขนาด</button>
+                <div style="display:flex;gap:7px;flex-wrap:wrap">
+                  ${mMode==='VIDEO'?`<button class="btn btn-primary btn-sm" onclick="switchCaseMedia(${caseNum},'IMAGE')">⏭️ ข้ามคลิป · เปิดภาพและคำถาม</button>`:''}
+                  <button class="btn btn-secondary btn-sm" onclick="toggleCinemaMode()">🗗 ย่อขนาด</button>
+                </div>
               </div>
               <div class="media-container">
                 ${mMode === "VIDEO" ? `
@@ -3616,7 +3548,7 @@
                   <img src="${resolvedImg}" alt="${cData.title}">
                 `}
               </div>
-              <div style="color:#fff; padding:10px; font-size:1.2rem;">${mMode === 'VIDEO' ? '▶ หากคลิปไม่เล่นอัตโนมัติ ให้ครูกดปุ่มเล่นบนคลิป · เมื่อคลิปจบจะแสดงภาพเบาะแส' : '🖼️ ภาพเบาะแส · ให้สายสืบเลือกเครื่องดนตรีที่เห็นบนมือถือ'}</div>
+              <div style="color:#fff; padding:10px; font-size:1.2rem;">${mMode === 'VIDEO' ? '▶ คลิปจบแล้วเปิดภาพพร้อมคำถามให้นักเรียนอัตโนมัติ · ครูข้ามคลิปได้' : '🖼️ ภาพมีหมายเลข · นักเรียนตอบบนมือถือและดูคะแนนได้ทันที'}</div>
               <div id="teacher-k-cinema-status" class="cinema-submit">${buildTeacherSubmissionStatus(stage, true)}</div>
             </div>
           `;
@@ -3637,7 +3569,7 @@
                   ▶️ เล่นคลิปฟังเสียง
                 </button>
                 <button class="btn ${mMode === 'IMAGE' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="switchCaseMedia(${caseNum}, 'IMAGE')">
-                  🖼️ ดูภาพนิ่งเต็มวง
+                  🖼️ ดูภาพเบาะแส${roomState.phase==='VIDEO'?' + เปิดรับคำตอบ':''}
                 </button>
                 <button class="btn btn-secondary btn-sm" onclick="openZoomModal('${resolvedImg}', '${cData.title}')">
                   🔍 ขยายภาพเต็มจอ
@@ -3660,14 +3592,11 @@
             <div id="teacher-k-live-groups" class="grid-4">
               ${buildTeacherKGroupStatusHTML(caseNum)}
             </div>
-            ${buildTeacherSubmissionStatus(stage)}
+            <div id="teacher-k-submission-summary">${buildTeacherSubmissionStatus(stage)}</div>
           </div>
         `;
         return;
       }
-
-      const pressSig = stage === "PRESS" ? (JSON.stringify(roomState.pressAssignments || {}) + JSON.stringify(roomState.revealedCases || {})) : "";
-      teacherRenderedSig = `${stage}|pin:${currentPin}|pr:${pressSig}`;
 
       // 0. LOBBY
       if (stage === "LOBBY") {
@@ -3689,7 +3618,8 @@
           <div class="clean-game-intro"><h1>ปฏิบัติการนักสืบดนตรีไทย</h1></div>
           ${teacherRoomReady ? `<div class="lobby-hero">
             <div class="lobby-main">
-              <div class="lobby-pin-label">🔑 ${roomState.roomClassRoom ? escapeHtml(roomState.roomClassRoom) + ' · ' : ''}รหัสเข้าห้องสืบสวน (PIN)</div>
+            <div class="lobby-pin-label">🔑 ${roomState.roomClassRoom ? escapeHtml(roomState.roomClassRoom) + ' · ' : ''}รหัสเข้าห้องสืบสวน (PIN)</div>
+            ${roomState.assessmentVersion===1?'<div style="background:#78350f;padding:10px;border-radius:10px;color:#fff;font-weight:800">⚠️ ห้องรุ่นเดิม · หากต้องการใช้คำถามแบบใหม่ กรุณาสร้างห้องใหม่</div>':''}
               <div class="pin-code">${currentPin}</div>
               <div class="join-count">✅ เข้าร่วมแล้ว ${students.length} คน</div>
               <p style="margin-top:10px">ให้นักเรียนสแกน QR Code หรือกรอก PIN แล้วเลือกกลุ่ม ดีด สี ตี หรือเป่า</p>
@@ -3711,19 +3641,21 @@
         const caseNum = Number(stage[0]);
         const caseKey = "case" + caseNum;
         const cData = CASES_DATA[caseNum];
+        const pSig = `${stage}|${students.map(s=>`${s.studentId}:${s.pAnswers?.[caseKey]?.ensemble || ''}`).join('|')}`;
+        if (!forceRebuild && teacherRenderedSig === pSig) return;
+        teacherRenderedSig = pSig;
 
         const groupStatusHtml = ["ดีด", "สี", "ตี", "เป่า"].map(g => {
           const votes = (roomState.groupVotes && roomState.groupVotes[g] && roomState.groupVotes[g][caseKey]) || [];
-          const valid = votes.filter(v => v.structure && v.ensemble);
+          const valid = votes.filter(v => v.ensemble);
           const total = students.filter(s => s.group === g).length;
-          const unanimous = total > 0 && valid.length === total &&
-            valid.every(v => v.ensemble === valid[0].ensemble);
+          const complete = total > 0 && valid.length === total;
 
           return `
-            <div style="background:rgba(15,23,42,0.8); padding:14px 15px; border-radius:8px; border:2px solid ${unanimous ? '#10b981' : '#e2e8f0'}; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:clamp(1.1rem,1.6vw,1.5rem);">
+            <div style="background:rgba(15,23,42,0.8); padding:14px 15px; border-radius:8px; border:2px solid ${complete ? '#10b981' : '#e2e8f0'}; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:clamp(1.1rem,1.6vw,1.5rem);">
               <div><strong>กลุ่ม${g}</strong> (${total} คน)</div>
-              <span class="pass-tag ${unanimous ? 'pass-ok' : 'pass-no'}">
-                ${unanimous ? '✅ กลุ่มเห็นตรงกันแล้ว' : `⏳ ส่งมติแล้ว ${valid.length}/${total}`}
+              <span class="pass-tag ${complete ? 'pass-ok' : 'pass-no'}">
+                ${complete ? `✅ ส่งครบ ${valid.length}/${total}` : `⏳ ส่งแล้ว ${valid.length}/${total}`}
               </span>
             </div>
           `;
@@ -3753,7 +3685,7 @@
                 <p style="color:#cbd5e1;font-size:1.1rem;margin:12px 0 0">💡 เครื่องประกอบจังหวะพบได้ในหลายวง · ใช้ข้อมูลบนมือถือเปรียบเทียบกับคู่มือ</p>
               </div>
               <div class="card" style="background:#090d16; border-color:#334155; margin-bottom:0;">
-                <h3 style="color:var(--gold); font-size:clamp(1.45rem,2.1vw,2.2rem); margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:8px;">⏳ สถานะส่งมติกลุ่ม</h3>
+                <h3 style="color:var(--gold); font-size:clamp(1.45rem,2.1vw,2.2rem); margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:8px;">⏳ ความคืบหน้าการส่งคำตอบ</h3>
                 <div style="display:flex; flex-direction:column; gap:8px;">
                   ${groupStatusHtml}
                 </div>
@@ -3814,12 +3746,12 @@
         const reportText = `📊 สรุปผลการประเมินประจำคาบเรียน (รหัสห้อง: ${currentPin} | ชั้น ${sampleClassroom})
 ผู้เรียนทั้งหมด: ${totalStu} คน
 ──────────────────────────────────────────────────────────
-1. ด้านความรู้ (K - ผ่านทุกวง: ปี่พาทย์ ≥6/8, เครื่องสาย ≥5/6, มโหรี ≥7/9; คิดคะแนนสุทธิหัก 0.5 ต่อการเลือกผิด):
+1. ด้านความรู้ (${roomState.assessmentVersion===2?'K - ตอบชื่อเครื่องดนตรีตามหมายเลขถูกอย่างน้อย 18 จาก 25 ข้อ':'K - ผ่านทุกวง: ปี่พาทย์ ≥6/8, เครื่องสาย ≥5/6, มโหรี ≥7/9; คิดคะแนนสุทธิหัก 0.5 ต่อการเลือกผิด'}):
    • ผ่านเกณฑ์: ${passKList.length} คน (คิดเป็นร้อยละ ${pct(passKList.length)})
    • ไม่ผ่านเกณฑ์: ${failKList.length} คน (คิดเป็นร้อยละ ${pct(failKList.length)})${failKList.length ? ' -> เลขที่ ' + failKList.map(s => s.number).join(', ') : ''}
    • ยังไม่ส่งครบ: ${pendingKList.length} คน${pendingKList.length ? ' -> เลขที่ ' + pendingKList.map(s => s.number).join(', ') : ''}
 
-2. ด้านทักษะ (P - จำแนกชื่อวงถูกอย่างน้อย 2/3 วงตามมติกลุ่ม, คะแนน ≥4/6):
+2. ด้านทักษะ (P - ${roomState.assessmentVersion===2?'ระบุชื่อวงถูกอย่างน้อย 2/3 คดีจากคำตอบรายบุคคล':'จำแนกชื่อวงถูกอย่างน้อย 2/3 วงตามมติกลุ่ม'}, คะแนน ≥4/6):
    • ผ่านเกณฑ์: ${passPList.length} คน (คิดเป็นร้อยละ ${pct(passPList.length)})
    • ไม่ผ่านเกณฑ์: ${failPList.length} คน (คิดเป็นร้อยละ ${pct(failPList.length)})${failPList.length ? ' -> เลขที่ ' + failPList.map(s => s.number).join(', ') : ''}
    • ยังไม่ส่งครบ: ${pendingPList.length} คน${pendingPList.length ? ' -> เลขที่ ' + pendingPList.map(s => s.number).join(', ') : ''}
@@ -3860,9 +3792,9 @@
                     <th>ชื่อ - นามสกุล</th>
                     <th>ชั้น</th>
                     <th>กลุ่ม</th>
-                    <th>ปี่พาทย์ (เกณฑ์ 6/8)</th>
-                    <th>เครื่องสาย (เกณฑ์ 5/6)</th>
-                    <th>มโหรี (เกณฑ์ 7/9)</th>
+                    <th>คดี 1 (เต็ม 8)</th>
+                    <th>คดี 2 (เต็ม ${roomState.assessmentVersion===2?7:6})</th>
+                    <th>คดี 3 (เต็ม ${roomState.assessmentVersion===2?10:9})</th>
                     <th>คะแนน K (เต็ม 10)</th>
                     <th>ร้อยละ (%)</th>
                     <th>ผลประเมิน</th>
@@ -3875,7 +3807,7 @@
                       <td><strong>${s.name}</strong></td>
                       <td>${s.classRoom}</td>
                       <td>กลุ่ม${s.group}</td>
-                      ${[1, 2, 3].map(n => { const k = getKCaseInfo(s, n); return `<td>${k.submitted ? `${k.correct}/${k.full} (สุทธิ ${k.raw}) ${k.passed ? '✅' : '❌'}` : 'ยังไม่ส่ง'}</td>`; }).join("")}
+                      ${[1, 2, 3].map(n => { const k = getKCaseInfo(s, n); return `<td>${k.submitted ? `${k.correct}/${k.full} ${roomState.assessmentVersion===2?'':`(สุทธิ ${k.raw}) ${k.passed ? '✅' : '❌'}`}` : 'ยังไม่ส่ง'}</td>`; }).join("")}
                       <td><strong>${s.scoreK}</strong> / 10</td>
                       <td>${s.scoreK * 10}%</td>
                       <td><span class="pass-tag ${hasPassedK(s) ? 'pass-ok' : 'pass-no'}">${getAssessmentResult(s, "K")}</span></td>
@@ -3888,7 +3820,7 @@
           </div>
         ` : "";
 
-        const groupSynthesisHtml = showGroupPReport ? `<div class="card"><h3 style="color:var(--gold)">🤝 สรุปการจำแนกวงรายกลุ่ม</h3><p style="color:var(--muted)">กลุ่มลงมติชื่อวงตรงกันและถูกต้องอย่างน้อย 2 จาก 3 วงจึงผ่าน</p><div class="table-wrap"><table><thead><tr><th>กลุ่ม</th><th>สมาชิก</th><th>คดี 1 ปี่พาทย์</th><th>คดี 2 เครื่องสาย</th><th>คดี 3 มโหรี</th><th>ผลกลุ่ม</th></tr></thead><tbody>${["ดีด","สี","ตี","เป่า"].map(g=>{const m=students.filter(s=>s.group===g);const cases=[1,2,3].map(n=>getPGroupCaseResult(g,n));const correct=cases.filter(c=>c.correct).length;return `<tr><td>${g}</td><td>${m.length}</td>${cases.map(c=>`<td>${c.name} ${c.correct?'✅':(c.unanimous?'❌':'⏳')}</td>`).join("")}<td>${m.length ? `${correct}/3 วง — ${correct>=2?'ผ่าน':'ยังไม่ผ่าน'}` : '-'}</td></tr>`}).join("")}</tbody></table></div></div>` : "";
+        const groupSynthesisHtml = showGroupPReport ? `<div class="card"><h3 style="color:var(--gold)">🤝 สรุปการจำแนกวงรายกลุ่ม</h3><p style="color:var(--muted)">${roomState.assessmentVersion===2?'แสดงจำนวนผู้ตอบถูกจริงต่อจำนวนสมาชิกที่ส่ง ไม่บังคับให้ทุกคนตอบเหมือนกัน':'กลุ่มลงมติชื่อวงตรงกันและถูกต้องอย่างน้อย 2 จาก 3 วงจึงผ่าน'}</p><div class="table-wrap"><table><thead><tr><th>กลุ่ม</th><th>สมาชิก</th><th>คดี 1 ปี่พาทย์</th><th>คดี 2 เครื่องสาย</th><th>คดี 3 มโหรี</th><th>สรุป</th></tr></thead><tbody>${["ดีด","สี","ตี","เป่า"].map(g=>{const m=students.filter(s=>s.group===g);const cases=[1,2,3].map(n=>getPGroupCaseResult(g,n));const correct=cases.filter(c=>c.correct).length;return `<tr><td>${g}</td><td>${m.length}</td>${cases.map(c=>`<td>${roomState.assessmentVersion===2?`${c.correctCount}/${c.submitted} คนตอบถูก (ส่ง ${c.submitted}/${c.memberCount})`:`${c.name} ${c.correct?'✅':(c.unanimous?'❌':'⏳')}`}</td>`).join("")}<td>${roomState.assessmentVersion===2?`${m.filter(hasPassedP).length}/${m.length} คนผ่าน`:(m.length ? `${correct}/3 วง — ${correct>=2?'ผ่าน':'ยังไม่ผ่าน'}` : '-')}</td></tr>`}).join("")}</tbody></table></div></div>` : "";
 
         const reportAHtml = showReportA ? `
           <div class="card no-print">
@@ -4009,7 +3941,7 @@
             <h3 style="color:var(--gold); margin-bottom:12px; font-family:var(--font-head);font-size:1.6rem;">📊 สรุปความสำเร็จทั้ง 3 ภารกิจ</h3>
             <div class="kpa-badge-grid">
               <div class="kpa-summary-badge" style="cursor:pointer;" onclick="showReportK=!showReportK; renderTeacherStage(true);">
-                <div style="font-size:1.1rem; color:#fff; margin-bottom:4px;">🔍 ชี้เบาะแส (ผ่านครบ 3 วง)</div>
+                <div style="font-size:1.1rem; color:#fff; margin-bottom:4px;">🔍 ชี้เบาะแส (${roomState.assessmentVersion===2?'ถูกอย่างน้อย 18/25 ข้อ':'ผ่านครบ 3 วง'})</div>
                 <div class="kpa-summary-val">${passKList.length} / ${students.length} คน</div>
                 <div style="font-size:0.82rem; color:var(--success); font-weight:700; margin-top:4px;">ร้อยละความสำเร็จ: ${pct(passKList.length)}%</div>
                 <div style="font-size:0.78rem; color:#fbbf24;">ยังไม่ส่งครบ ${pendingKList.length} คน · แตะดูรายชื่อ</div>
@@ -4265,21 +4197,23 @@
 
     function exportKReportCSV() {
       const headers = ["PIN", "เลขที่", "ชื่อ-นามสกุล", "ชั้น", "กลุ่ม"];
-      [1, 2, 3].forEach(n => headers.push(`K${n}_ถูก`, `K${n}_เลือกผิด`, `K${n}_คะแนนสุทธิ`, `K${n}_เกณฑ์`, `K${n}_ผล`));
+      [1, 2, 3].forEach(n => headers.push(`K${n}_ถูก`, `K${n}_เลือกผิด`, `K${n}_คะแนนดิบ`, `K${n}_เต็ม`, `K${n}_สถานะ`));
+      if (roomState.assessmentVersion === 2) headers.push("K_จำนวนข้อถูกทั้งหมด", "K_เกณฑ์ขั้นต่ำ");
       headers.push("คะแนน K เต็ม 10", "ผลประเมิน K");
       const rows = getSortedReportStudents().map(s => {
         const row = [currentPin, s.number, s.name, s.classRoom, s.group];
         [1, 2, 3].forEach(n => {
           const k = getKCaseInfo(s, n);
-          row.push(k.submitted ? k.correct : "", k.submitted ? k.wrong : "", k.submitted ? k.raw : "", `${k.min}/${k.full}`, k.submitted ? (k.passed ? "ผ่าน" : "ไม่ผ่าน") : "ยังไม่ส่ง");
+          row.push(k.submitted ? k.correct : "", k.submitted ? k.wrong : "", k.submitted ? k.raw : "", k.full, k.submitted ? "ส่งแล้ว" : "ยังไม่ส่ง");
         });
+        if (roomState.assessmentVersion === 2) row.push(s.kCorrectTotal ?? 0, "18/25");
         return [...row, s.scoreK, getAssessmentResult(s, "K")];
       });
       downloadReportCsv("K_รายบุคคล", headers, rows);
     }
 
     function exportPReportCSV() {
-      const headers = ["PIN", "เลขที่", "ชื่อ-นามสกุล", "ชั้น", "กลุ่ม", "คดี1_ชื่อวงที่เลือก", "คดี2_ชื่อวงที่เลือก", "คดี3_ชื่อวงที่เลือก", "จำนวนวงถูกตามมติกลุ่ม", "คะแนน P เต็ม 6", "ผลประเมิน P"];
+      const headers = ["PIN", "เลขที่", "ชื่อ-นามสกุล", "ชั้น", "กลุ่ม", "คดี1_ชื่อวงที่เลือก", "คดี2_ชื่อวงที่เลือก", "คดี3_ชื่อวงที่เลือก", "จำนวนวงที่ตอบถูก", "คะแนน P เต็ม 6", "ผลประเมิน P"];
       const rows = getSortedReportStudents().map(s => [currentPin, s.number, s.name, s.classRoom, s.group,
         ...[1, 2, 3].map(n => s.pAnswers?.["case" + n]?.ensemble || "ยังไม่ส่ง"),
         hasCompletedP(s) ? Number(s.scoreP || 0) / 2 : "ยังไม่ส่งครบ", s.scoreP, getAssessmentResult(s, "P")]);
@@ -4287,6 +4221,15 @@
     }
 
     function exportPGroupCSV() {
+      if (roomState.assessmentVersion === 2) {
+        const headers = ["PIN","กลุ่ม","สมาชิก", "คดี1_ส่งแล้ว","คดี1_ตอบถูก", "คดี2_ส่งแล้ว","คดี2_ตอบถูก", "คดี3_ส่งแล้ว","คดี3_ตอบถูก", "จำนวนสมาชิกผ่าน P"];
+        const rows = ["ดีด","สี","ตี","เป่า"].map(g=>{
+          const members=(roomState.students||[]).filter(s=>s.group===g);
+          const cases=[1,2,3].map(n=>getPGroupCaseResult(g,n));
+          return [currentPin,g,members.length,...cases.flatMap(c=>[c.submitted,c.correctCount]),members.filter(hasPassedP).length];
+        });
+        return downloadReportCsv("P_รายกลุ่ม",headers,rows);
+      }
       const headers = ["PIN", "กลุ่ม", "สมาชิก", "คดี1_มติวง", "คดี1_ผล", "คดี2_มติวง", "คดี2_ผล", "คดี3_มติวง", "คดี3_ผล", "จำนวนวงถูก", "ผลกลุ่ม"];
       const groups = ["ดีด", "สี", "ตี", "เป่า"];
       const rows = groups.filter(g => roomState.students?.some(s => s.group === g)).map(g => {
@@ -4355,7 +4298,7 @@
       let saved;
       try { saved = JSON.parse(localStorage.getItem("TMD_STU_PROFILE")); } catch(e) {}
       if (!saved || !saved.studentId) return studentForgetPrevious();
-      const resp = await callGasApi({action:"getState",pin:saved.pin});
+      const resp = await callGasApi({action:"getState",pin:saved.pin,studentId:saved.studentId});
       if (!resp || resp.status !== "ok" || !resp.students?.some(s => s.studentId === saved.studentId)) {
         alert("ไม่พบข้อมูลนักเรียนในห้องเดิม กรุณากรอกเข้าร่วมใหม่");
         return studentForgetPrevious();
