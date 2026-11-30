@@ -1066,6 +1066,21 @@
     .evidence-option.selected {border-color:#86efac;background:#17544d;}
     .evidence-option.correct {border-color:#4ade80;background:#14532d;}
     .evidence-option.incorrect {border-color:#fb7185;background:#581c2d;}
+    /* One numbered clue at a time; the evidence photo never reloads between answers. */
+    .student-k-photo {position:sticky;top:76px;z-index:20;padding:7px;background:#18334a;border:1px solid #5a8393;border-radius:13px;box-shadow:0 5px 14px #0717283b;}
+    .student-k-photo img {display:block;width:100%;height:min(28dvh,210px);object-fit:contain;background:#0f172a;border-radius:9px;cursor:zoom-in;}
+    .student-k-photo .photo-hint {color:#d6f6fa;text-align:center;font-size:.82rem;margin:5px 0 0;}
+    .student-k-progress {display:flex;align-items:center;justify-content:space-between;gap:7px;margin:11px 0 4px;color:#1a5264;font-weight:800;}
+    .student-k-question {background:#fff;border:1px solid #dce5e7;border-radius:13px;padding:13px;margin-top:7px;}
+    .student-k-question h3 {color:#27475a;font-size:1.1rem;margin:0 0 10px;}
+    .student-k-question .evidence-option {background:#f5f8fa;color:#233f52;border-color:#cfdce0;}
+    .student-k-question .evidence-option.selected {background:#d9f3ea;border-color:#2baa8d;color:#194838;}
+    .student-k-review-row {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #dde8e9;color:#203e50;}
+    .student-done {background:#e5f8ef;border:2px solid #35ac85;border-radius:16px;padding:18px;text-align:center;color:#184b3b;}
+    .student-done strong {color:#0b7256;}
+    .student-detail-toggle {margin-top:12px;border:1px solid #cee1e4;border-radius:10px;background:#fff;color:#244559;padding:9px;}
+    .student-detail-toggle summary {cursor:pointer;font-weight:800;}
+    @media(max-height:700px){.student-k-photo img{height:min(25dvh,158px)}}
     .p-analysis-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch;}
     .p-analysis-panel {background:#0f172a;border:1px solid #43647d;border-radius:12px;padding:11px;min-width:0;}
     .p-analysis-panel h3 {font-size:.98rem;color:#fbbf24;margin:0 0 9px;}
@@ -1405,7 +1420,12 @@
               <span style="color:var(--gold); font-weight:700; font-size:0.95rem;" id="stu-badge-info">สายสืบ: -</span>
               <span style="color:var(--muted); font-size:0.8rem; margin-left:6px;" id="stu-pin-info">ห้อง: -</span>
             </div>
-            <button class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="studentLogout()">สลับชื่อ</button>
+            <details id="student-account-menu" style="position:relative;">
+              <summary class="btn btn-secondary btn-sm" style="padding:5px 10px;font-size:.78rem;cursor:pointer;list-style:none;">⚙️</summary>
+              <div style="position:absolute;right:0;top:calc(100% + 6px);z-index:55;background:#1d3851;padding:8px;border:1px solid #7293a0;border-radius:12px;box-shadow:0 9px 18px #0005;min-width:155px;">
+                <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="studentLogout()">สลับชื่อผู้เล่น</button>
+              </div>
+            </details>
           </div>
           <div class="stu-progress-steps" id="stu-progress-bar">
             <div class="stu-p-item">1. คดีที่ 1</div>
@@ -1508,6 +1528,17 @@
         <button class="btn btn-danger btn-sm" onclick="closeZoomModal()">✖ ปิดภาพขยาย</button>
       </div>
       <img id="zoom-modal-img" src="" alt="Case Fullscreen Zoom">
+    </div>
+  </div>
+
+  <div id="student-switch-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="student-switch-title" onclick="closeStudentSwitchModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h2 id="student-switch-title" style="color:var(--gold);margin:0 0 8px;">⚠️ เปลี่ยนผู้เล่นใช่หรือไม่?</h2>
+      <p style="color:#eef7fb;">หากเปลี่ยนชื่อ ต้องเข้าสู่ห้องเรียนอีกครั้ง คำตอบที่ส่งสำเร็จแล้วจะยังอยู่ในระบบ</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="closeStudentSwitchModal()">กลับไปทำภารกิจ</button>
+        <button class="btn btn-secondary" onclick="studentLogoutConfirmed()">ยืนยันเปลี่ยนผู้เล่น</button>
+      </div>
     </div>
   </div>
 
@@ -1783,6 +1814,7 @@
     let pendingMissionStage = null;
 
     let studentSelectedK = { 1: {}, 2: {}, 3: {} };
+    let studentKFlow = {1:{index:0,review:false,returnToReview:false},2:{index:0,review:false,returnToReview:false},3:{index:0,review:false,returnToReview:false}};
     let studentKQuestions = {1:null,2:null,3:null};
     let studentKLoading = {1:false,2:false,3:false};
     let studentKError = {1:"",2:"",3:""};
@@ -1805,6 +1837,10 @@
     let showReportAll = false;
     let paReportTextCache = "";
     let showTeacherReportDownloads = false;
+    // Hybrid is a teacher-only, temporary report supplement. It never writes to GAS/Sheets.
+    let hybridRecords = [];
+    let hybridEntryFormOpen = false;
+    let hybridEditingNumber = null;
 
     let isSubmittingNow = false;
     let lastStudentCount = 0;
@@ -1820,6 +1856,7 @@
     }
     function loadStudentDrafts() {
       studentSelectedK = { 1: {}, 2: {}, 3: {} };
+      studentKFlow = {1:{index:0,review:false,returnToReview:false},2:{index:0,review:false,returnToReview:false},3:{index:0,review:false,returnToReview:false}};
       studentKFeedback = {1:null,2:null,3:null};
       studentVoteP = { 1: {structure:"",ensemble:""}, 2: {structure:"",ensemble:""}, 3: {structure:"",ensemble:""} };
       studentAnswersA = { q1: "", q2: "", q3: "" };
@@ -2433,6 +2470,13 @@
     }
 
     function studentLogout() {
+      document.getElementById("student-switch-modal").classList.add("show");
+    }
+    function closeStudentSwitchModal() {
+      document.getElementById("student-switch-modal").classList.remove("show");
+    }
+    function studentLogoutConfirmed() {
+      closeStudentSwitchModal();
       studentProfile = null;
       studentRenderedSig = "";
       loadStudentDrafts();
@@ -2454,18 +2498,84 @@
       studentKLoading[caseNum] = false;
       if (resp?.status === "ok" && Array.isArray(resp.questions)) {
         studentKQuestions[caseNum] = resp.questions;
+        const flow = studentKFlow[caseNum];
+        const firstMissing = resp.questions.findIndex(q=>!studentSelectedK[caseNum]?.[q.number]);
+        if (resp.questions.length && firstMissing === -1) flow.review = true;
+        else if (firstMissing >= 0) flow.index = firstMissing; // resume where the connection stopped
       } else studentKError[caseNum] = resp?.message || "โหลดคำถามไม่สำเร็จ ลองอีกครั้ง";
       if (roomState.stage === caseNum + "K") renderStudentStage(true);
     }
 
     function chooseStudentKAnswer(caseNum, questionNum, optionIndex) {
       if (isSubmittingNow || roomState.phase !== "PLAYING") return;
-      const question = studentKQuestions[caseNum]?.find(q=>q.number === questionNum);
+      const questions = studentKQuestions[caseNum] || [];
+      const flow = studentKFlow[caseNum];
+      const question = questions[flow.index];
+      if (flow.review || !question || question.number !== questionNum) return;
       if (!question || !question.options[optionIndex]) return;
       playSound("tick");
       studentSelectedK[caseNum][questionNum] = question.options[optionIndex];
       saveStudentDraft("K", studentSelectedK);
-      renderStudentStage(true);
+      if (flow.returnToReview && questions.every(q=>!!studentSelectedK[caseNum]?.[q.number])) {
+        flow.review = true;
+        flow.returnToReview = false;
+      } else if (flow.index < questions.length - 1) {
+        flow.index++;
+      } else if (questions.every(q=>!!studentSelectedK[caseNum]?.[q.number])) {
+        flow.review = true;
+      }
+      renderStudentKInteraction(caseNum);
+    }
+
+    function goStudentKPrevious(caseNum) {
+      const flow = studentKFlow[caseNum];
+      if (flow.index > 0) flow.index--;
+      flow.returnToReview = false;
+      renderStudentKInteraction(caseNum);
+    }
+    function goStudentKNextAnswered(caseNum) {
+      const flow = studentKFlow[caseNum];
+      const questions = studentKQuestions[caseNum] || [];
+      if (!studentSelectedK[caseNum]?.[questions[flow.index]?.number]) return;
+      if (flow.index < questions.length - 1) flow.index++;
+      else if (questions.every(q=>!!studentSelectedK[caseNum]?.[q.number])) flow.review = true;
+      renderStudentKInteraction(caseNum);
+    }
+    function editStudentKFromReview(caseNum, index) {
+      const questions = studentKQuestions[caseNum] || [];
+      if (!questions[index] || !studentSelectedK[caseNum]?.[questions[index].number]) return;
+      studentKFlow[caseNum] = {index,review:false,returnToReview:true};
+      renderStudentKInteraction(caseNum);
+    }
+    function renderStudentKInteraction(caseNum) {
+      const box = document.getElementById("student-k-interactive");
+      const counter = document.getElementById("student-k-counter");
+      const questions = studentKQuestions[caseNum] || [];
+      if (!box || !questions.length) return;
+      const flow = studentKFlow[caseNum];
+      flow.index = Math.max(0, Math.min(flow.index, questions.length - 1));
+      const selected = studentSelectedK[caseNum] || {};
+      const answered = questions.filter(q=>!!selected[q.number]).length;
+      if (counter) counter.textContent = `ตอบแล้ว ${answered}/${questions.length}`;
+      if (flow.review && answered === questions.length) {
+        box.innerHTML = `<div class="student-k-question"><h3>✅ ตรวจทานคำตอบก่อนส่ง</h3>
+          <div style="font-size:.9rem;color:#5a7888;margin-bottom:8px">ตอบครบ ${answered} ข้อแล้ว แตะ “แก้ไข” เพื่อเปลี่ยนคำตอบได้</div>
+          ${questions.map((q,i)=>`<div class="student-k-review-row"><span><strong>${q.number}.</strong> ${escapeHtml(selected[q.number])}</span><button type="button" class="btn btn-secondary btn-sm" style="padding:6px 10px" onclick="editStudentKFromReview(${caseNum},${i})">แก้ไข</button></div>`).join("")}
+          <button id="btn-submit-k" class="btn btn-success" style="width:100%;margin-top:13px;padding:14px;font-size:1.1rem" ${isSubmittingNow?'disabled':''} onclick="submitStudentK(${caseNum})">📤 ส่งคำตอบและดูคะแนน</button>
+        </div>`;
+        return;
+      }
+      flow.review = false;
+      const q = questions[flow.index];
+      const answeredCurrent = !!selected[q.number];
+      box.innerHTML = `<div class="student-k-progress"><span>หมายเลข ${q.number} · ข้อ ${flow.index+1}/${questions.length}</span><span>${answered}/${questions.length} ข้อ</span></div>
+        <div class="student-k-question"><h3>📌 หมายเลข ${q.number} คือเครื่องดนตรีใด?</h3>
+          <div class="evidence-options">${q.options.map((opt,i)=>`<button type="button" class="evidence-option ${selected[q.number]===opt?'selected':''}" aria-pressed="${selected[q.number]===opt}" onclick="chooseStudentKAnswer(${caseNum},${q.number},${i})">${['ก','ข','ค'][i]}. ${escapeHtml(opt)} ${selected[q.number]===opt?'✓':''}</button>`).join("")}</div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            ${flow.index>0?`<button class="btn btn-secondary btn-sm" onclick="goStudentKPrevious(${caseNum})">← ก่อนหน้า</button>`:''}
+            ${answeredCurrent?`<button class="btn btn-primary btn-sm" style="flex:1" onclick="goStudentKNextAnswered(${caseNum})">${flow.index===questions.length-1?'ตรวจทานคำตอบ':'ข้อถัดไป →'}</button>`:''}
+          </div>
+        </div>`;
     }
 
     async function submitStudentK(caseNum) {
@@ -2678,11 +2788,18 @@
         const myCase = me.kCases?.["case"+caseNum] || studentKFeedback[caseNum] || {};
         const details = (myCase.perQuestion?.length ? myCase : studentKFeedback[caseNum]) || myCase;
         if (kSub) {
-          container.innerHTML = `<div class="card" style="padding:17px;border:2px solid #34d399">
-            <h2 style="color:#86efac;text-align:center">✅ ตรวจเบาะแสคดีที่ ${caseNum} แล้ว</h2>
-            <div style="font-size:2rem;font-weight:900;color:#fbbf24;text-align:center;background:#102136;border-radius:12px;padding:12px">${details.correct ?? '–'} / ${details.full ?? [8,7,10][caseNum-1]} ข้อ</div>
-            ${(details.perQuestion || []).map(item=>`<div style="display:flex;justify-content:space-between;gap:10px;background:#102136;padding:9px;margin:7px 0;border-radius:9px;color:#fff"><span>หมายเลข ${item.number}: ${escapeHtml(item.selected || '–')}</span><strong style="color:${item.isCorrect?'#86efac':'#fda4af'}">${item.isCorrect?'✅ ถูก':'❌ ผิด'}</strong></div>${item.isCorrect?'':`<div style="font-size:.9rem;color:#86efac;padding-left:10px">คำตอบที่ถูก: ${escapeHtml(item.correctAnswer || '')}</div>`}`).join('')}
-            <div id="stu-k-wait-box" style="margin-top:16px;padding:12px;background:#0f172a;border-radius:12px;color:#fbbf24;text-align:center">⏳ รอเพื่อนร่วมทีม</div>
+          const full = details.full ?? [8,7,10][caseNum-1];
+          const correct = details.correct;
+          container.innerHTML = `<div class="card mobile-compact-card">
+            <div class="student-done"><div style="font-size:2.2rem">✅</div><h2 style="color:#126b53;margin:0">ส่งหลักฐานสำเร็จแล้ว!</h2>
+              <div style="margin:5px 0;color:#2b5c53">คดีที่ ${caseNum} · คะแนนของคุณ</div>
+              <div style="font-size:2rem;font-weight:900">${correct ?? '–'} / ${full}</div>
+              ${correct!=null?`<div>ถูก ${correct} ข้อ · ผิด ${Math.max(0,full-correct)} ข้อ</div>`:''}
+            </div>
+            <details class="student-detail-toggle"><summary>🔍 ดูคำตอบและเฉลยรายข้อ</summary>
+              ${(details.perQuestion || []).map(item=>`<div style="padding:8px 3px;border-bottom:1px solid #dde7e8;color:#244454"><strong>หมายเลข ${item.number}</strong> · ฉันตอบ ${escapeHtml(item.selected || '–')} <b style="color:${item.isCorrect?'#18835d':'#be3347'}">${item.isCorrect?'✓ ถูก':'✕ ผิด'}</b>${item.isCorrect?'':`<div style="font-size:.9rem;color:#28795d">เฉลย: ${escapeHtml(item.correctAnswer || '')}</div>`}</div>`).join('') || '<p>คะแนนบันทึกแล้ว สามารถดูคำตอบโดยละเอียดในแฟ้มสรุปเมื่อจบเกม</p>'}
+            </details>
+            <div id="stu-k-wait-box" style="margin-top:12px;padding:11px;background:#18334a;border-radius:11px;color:#e6f9fb;text-align:center">⏳ รอเพื่อนร่วมทีม</div>
           </div>`;
           updateStudentKWaitingCount(caseNum);
           return;
@@ -2693,16 +2810,17 @@
           return;
         }
         const questions = studentKQuestions[caseNum];
-        const selected = studentSelectedK[caseNum] || {};
-        const answered = questions.filter(q=>!!selected[q.number]).length;
-        container.innerHTML = `<div class="card mobile-compact-card">
-          <h2 style="color:#fbbf24;margin:0 0 8px">🔍 คดีที่ ${caseNum} · รวบรวมหลักฐาน</h2>
-          <p style="color:#fff;margin:5px 0 12px">ดูหมายเลขบนภาพ แล้วเลือกชื่อเครื่องดนตรีให้ตรงกัน</p>
-          <img src="${resolveMediaUrl(CASES_DATA[caseNum].image)}" alt="ภาพเบาะแสคดีที่ ${caseNum} มีหมายเลขกำกับ" style="display:block;width:100%;max-height:240px;object-fit:contain;background:#0f172a;border-radius:12px;cursor:zoom-in" onclick="openZoomModal('${resolveMediaUrl(CASES_DATA[caseNum].image)}','ภาพเบาะแสคดีที่ ${caseNum}')">
-          <p style="text-align:center;color:#7dd3fc;font-size:.9rem;margin:7px 0">🔎 แตะภาพเพื่อขยาย · ตอบแล้ว ${answered}/${questions.length} ข้อ</p>
-          ${questions.map(q=>`<div class="evidence-question"><h3>📌 หมายเลข ${String(q.number).padStart(2,'0')} คือเครื่องดนตรีใด?</h3><div class="evidence-options">${q.options.map((opt,i)=>`<button type="button" class="evidence-option ${selected[q.number]===opt?'selected':''}" aria-pressed="${selected[q.number]===opt}" onclick="chooseStudentKAnswer(${caseNum},${q.number},${i})">${['ก','ข','ค'][i]}. ${escapeHtml(opt)} ${selected[q.number]===opt?'✓':''}</button>`).join('')}</div></div>`).join('')}
-          <div class="mobile-sticky-submit"><button id="btn-submit-k" class="btn btn-success" style="width:100%;font-size:1.18rem;padding:15px" ${answered<questions.length||isSubmittingNow?'disabled':''} onclick="submitStudentK(${caseNum})">📤 ส่งคำตอบและดูคะแนน (${answered}/${questions.length})</button></div>
-        </div>`;
+        if (!container.querySelector(`#student-k-shell[data-case="${caseNum}"]`)) {
+          container.innerHTML = `<div id="student-k-shell" data-case="${caseNum}" class="card mobile-compact-card">
+            <h2 style="color:#255368;margin:0 0 6px;font-size:1.2rem">🔍 คดีที่ ${caseNum} · รวบรวมหลักฐาน</h2>
+            <div class="student-k-photo">
+              <img src="${resolveMediaUrl(CASES_DATA[caseNum].image)}" alt="ภาพเบาะแสคดีที่ ${caseNum} มีหมายเลขกำกับ" onclick="openZoomModal('${resolveMediaUrl(CASES_DATA[caseNum].image)}','ภาพเบาะแสคดีที่ ${caseNum}')">
+              <p class="photo-hint">🔎 แตะภาพเพื่อขยาย · <span id="student-k-counter">ตอบแล้ว 0/${questions.length}</span></p>
+            </div>
+            <div id="student-k-interactive" aria-live="polite"></div>
+          </div>`;
+        }
+        renderStudentKInteraction(caseNum);
         return;
       }
 
@@ -2716,8 +2834,13 @@
         container.innerHTML = `
           <div class="card mobile-compact-card">
             <h2 style="font-size:1.24rem;color:#fbbf24;margin:0 0 7px">🧩 คดีที่ ${caseNum} · ถอดรหัสหลักฐานกลุ่ม${g}</h2>
-            <div id="stu-p-live-chart"></div>
-            ${sentAlready ? `<div style="background:#064e3b;border:2px solid #34d399;padding:14px;border-radius:12px;color:#fff;text-align:center"><div style="font-size:1.2rem;font-weight:900">✅ ส่งข้อสันนิษฐานแล้ว</div><p>ฉันเลือก <strong style="color:#fbbf24">${escapeHtml(curVote.ensemble)}</strong></p><p style="font-size:.9rem">ดูผลเลือกของเพื่อนในทีมด้านล่าง เพื่อร่วมกันอภิปรายเหตุผล</p></div><div id="stu-p-live-vote-status"></div>` : `
+            ${sentAlready ? `<div class="student-done"><div style="font-size:2rem">✅</div><h2 style="color:#126b53;margin:0">ส่งข้อสันนิษฐานสำเร็จแล้ว!</h2>
+              <div style="margin-top:8px">คุณตอบว่า</div><strong style="font-size:1.55rem">${escapeHtml(curVote.ensemble)}</strong>
+              <div style="font-size:.9rem;margin-top:8px">💬 ร่วมอภิปรายกับเพื่อนระหว่างรอครู</div></div>
+              <details class="student-detail-toggle"><summary>📊 ดูสรุปเบาะแส · คู่มือ · ผลกลุ่ม</summary>
+                <div id="stu-p-live-chart" style="margin-top:10px"></div><div id="stu-p-live-vote-status"></div>
+              </details><p style="text-align:center;color:#537484;font-size:.86rem;margin:12px 0 0">⏳ รอคุณครูเปิดขั้นตอนถัดไป</p>` : `
+              <div id="stu-p-live-chart"></div>
               <div style="font-weight:900;color:#fff;margin:13px 0 7px;font-size:1.1rem">เลือกชื่อวงดนตรีไทย 1 วง</div>
               <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
                 ${ENSEMBLE_OPTIONS.map(opt => `<button type="button" class="compact-mobile-choice ${curVote.ensemble===opt.value?'selected':''}" aria-pressed="${curVote.ensemble===opt.value}" style="text-align:center;padding:11px 3px;font-size:.91rem;border-top:5px solid ${opt.colorClass==='kahoot-red'?'#ef4444':opt.colorClass==='kahoot-blue'?'#3b82f6':'#eab308'}" onclick="chooseStudentPEnsembleAndSubmit(${caseNum},'${opt.value}')">${curVote.ensemble===opt.value?'✅':opt.icon}<br>${opt.label}</button>`).join("")}
@@ -2732,7 +2855,17 @@
 
       if (stage === "A") {
         if (aSub) {
-          renderStudentIdCard(container, me);
+          const mine = getStudentShuffledA();
+          container.innerHTML = `<div class="card mobile-compact-card">
+            <div class="student-done"><div style="font-size:2rem">✅</div><h2 style="color:#126b53;margin:0">ส่งภารกิจตัดสินใจสำเร็จแล้ว!</h2>
+              <div style="margin-top:7px;font-size:1.2rem;font-weight:900">คะแนน ${Number(me.scoreA||0)} / 3</div>
+            </div>
+            <div style="background:#fff;border:1px solid #dce5e7;border-radius:12px;padding:12px;margin-top:12px;color:#26465a">
+              <strong>คำตอบของคุณ</strong>
+              ${mine.map((q,i)=>`<div style="border-bottom:1px solid #e2e9eb;padding:8px 0;font-size:.93rem">${i+1}. ${escapeHtml(q.scenarioTitle)}<br><strong>${escapeHtml(me.aAnswers?.[q.id] || studentAnswersA[q.id] || 'ยังไม่มีข้อมูล')}</strong></div>`).join('')}
+            </div>
+            <p style="text-align:center;color:#446a78;margin:12px 0 0">⏳ รอคุณครูสรุปกิจกรรม</p>
+          </div>`;
           return;
         }
 
@@ -2787,9 +2920,9 @@
         Object.entries(cluesMap).forEach(([inst,count]) => { const cat = LOCAL_CAT_MAP[inst]; if (cat in counts) counts[cat] += Number(count) || 0; });
         const maxCount = Math.max(1, ...Object.values(counts));
         chartEl.innerHTML = `<div class="p-analysis-grid" style="margin-bottom:12px">
-          <div class="p-analysis-panel"><h3>📊 กราฟหลักฐาน</h3>
+          <div class="p-analysis-panel"><h3>📊 สรุปเบาะแส</h3>
             ${P_GRAPH_CATEGORIES.map(cat=>`<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><strong style="width:35px;color:${cat.color}">${cat.cat}</strong><div class="micro-bar"><span style="width:${counts[cat.cat]/maxCount*100}%;background:${cat.color}"></span></div><strong style="color:#fff;min-width:15px">${counts[cat.cat]}</strong></div>`).join('')}
-            <div style="color:#cbd5e1;font-size:.82rem;margin-top:8px">เป่า: ${caseNum===1?'ปี่ใน':'ขลุ่ยเพียงออ'}<br>ไม่นับเครื่องประกอบจังหวะ</div>
+            <div style="color:#cbd5e1;font-size:.82rem;margin-top:8px">เป่า: ${caseNum===1?'ปี่ใน':'ขลุ่ยเพียงออ'}<br>📌 แสดงเบาะแสที่ใช้เทียบวง ไม่ใช่เครื่องทั้งหมดในภาพ</div>
           </div>
           <div class="p-analysis-panel"><h3>🗂️ คู่มือไขคดี</h3>
             <div class="p-reference-line"><strong>🟥 ปี่พาทย์</strong> · เครื่องตี + ปี่</div>
@@ -3305,22 +3438,30 @@
       if (teacherActionBusy || pressRolling || ![1,2,3].includes(caseNum)) return;
       if (roomState.pressAssignments?.["case"+caseNum]) return;
       pressRolling = true;
-      playSound("drumroll");
+      playSound("pop");
       const labels = ["ดีด", "สี", "ตี", "เป่า"];
       let i = 0;
       pressRollingName = labels[0];
-      const spin = setInterval(() => {
+      const advanceGroupAndSound = () => {
         pressRollingName = labels[++i % labels.length];
         const el = document.getElementById("press-roulette-name");
         if (el) el.textContent = "🎲 กลุ่ม" + pressRollingName;
-      }, 110);
+        playSound("tick"); // every visible change has an audible beat
+      };
       renderTeacherStage(true);
+      const spin = setInterval(advanceGroupAndSound, 135);
       try {
         const [resp] = await Promise.all([
           callGasApi({action:"randomizePress",pin:currentPin,caseNum}),
-          new Promise(resolve => setTimeout(resolve, 2100))
+          new Promise(resolve => setTimeout(resolve, 3100))
         ]);
         if (!resp || resp.status !== "ok") throw new Error(resp?.message || "สุ่มตัวแทนไม่สำเร็จ");
+        clearInterval(spin);
+        // Continue for a short deceleration phase. Total animation is always >4 s.
+        for (const delay of [190,270,370,510]) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          advanceGroupAndSound();
+        }
         roomState.pressAssignments = resp.assignments;
         playSound("fanfare");
         launchConfetti();
@@ -3970,11 +4111,31 @@
                 <button class="btn btn-success btn-sm" onclick="exportPGroupCSV()">👥 มติกลุ่ม (.CSV)</button>
                 <button class="btn btn-success btn-sm" onclick="exportAReportCSV()">🎯 รายงานตัดสินใจ (.CSV)</button>
                 <button class="btn btn-success btn-sm" onclick="exportRoomScoresCSV()">📊 คะแนนรวม (.CSV)</button>
+                <button class="btn btn-secondary btn-sm" onclick="openHybridEntryForm()">➕ เพิ่มผล Hybrid</button>
                 <button class="btn btn-primary btn-sm" onclick="exportAllStudentDossiersZIP()">🗂️ แฟ้มสรุปทั้งห้อง (.ZIP)</button>
                 <button class="btn btn-secondary btn-sm" onclick="copyPaSummary()">📋 คัดลอกสรุปหลังแผน</button>
                 <button class="btn btn-secondary btn-sm" onclick="toggleAllDetectiveCards()">🪪 ${showAllCardsPreview ? 'ซ่อน' : 'แสดง'} บัตร ID เดิม</button>
               </div><div style="color:#94a3b8;font-size:.82rem;margin-top:9px">CSV 5 รายงาน · TXT สรุปหลังแผน · ZIP แฟ้ม PNG รายบุคคลทั้งห้อง</div>` : ''}
             </div>
+            ${hybridEntryFormOpen ? `<form id="hybrid-entry-form" onsubmit="event.preventDefault();saveHybridEntry()" style="margin-top:12px;padding:14px;border:1px solid #69aaa5;border-radius:12px;background:#16334a;">
+              <h3 style="color:#9be7db;margin:0 0 5px">📝 ${hybridEditingNumber==null?'เพิ่ม':'แก้ไข'}ผล Hybrid</h3>
+              <p style="color:#d4e7ed;font-size:.87rem;margin:0 0 10px">สำหรับนักเรียนใช้ใบภารกิจสำรอง · คะแนนเต็ม K 25 / P 3 / A 3</p>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;">
+                <label class="form-label">ชั้น<input name="hybrid-class" class="form-control" value="${escapeHtml(roomState.roomClassRoom || students[0]?.classRoom || '')}" required maxlength="16" autocomplete="off"></label>
+                <label class="form-label">เลขที่<input name="hybrid-number" class="form-control" type="number" min="1" max="200" required onchange="prefillHybridStudent()"></label>
+                <label class="form-label" style="grid-column:1/-1">ชื่อ–นามสกุล<input name="hybrid-name" class="form-control" required autocomplete="off" maxlength="120"></label>
+                <label class="form-label">K (เต็ม 25)<input name="hybrid-k" class="form-control" type="number" min="0" max="25" step="1" required placeholder="เช่น 20"></label>
+                <label class="form-label">P (เต็ม 3)<input name="hybrid-p" class="form-control" type="number" min="0" max="3" step="1" required placeholder="เช่น 2"></label>
+                <label class="form-label">A (เต็ม 3)<input name="hybrid-a" class="form-control" type="number" min="0" max="3" step="1" required placeholder="เช่น 3"></label>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:13px;flex-wrap:wrap"><button class="btn btn-success" type="submit">✅ บันทึกผล Hybrid</button><button class="btn btn-secondary" type="button" onclick="closeHybridEntryForm()">ยกเลิก</button></div>
+            </form>` : ''}
+            ${getHybridRecordsForCurrentRoom().length ? `<div style="margin-top:12px;padding:11px;background:#152b3d;border:1px solid #6ca69a;border-radius:11px;">
+              <strong style="color:#b0eedc">📋 ผล Hybrid ชั่วคราว ${getHybridRecordsForCurrentRoom().length} คน</strong>
+              <div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>ชื่อ</th><th>K/25</th><th>P/3</th><th>A/3</th><th>จัดการ</th></tr></thead><tbody>
+              ${getHybridRecordsForCurrentRoom().map(entry=>`<tr><td>${entry.number}</td><td>${escapeHtml(entry.name)} <span style="color:#86efac">Hybrid</span></td><td>${entry.k}</td><td>${entry.p}</td><td>${entry.a}</td><td><button class="btn btn-secondary btn-sm" onclick="openHybridEntryForm(${entry.number})">แก้ไข</button> <button class="btn btn-danger btn-sm" onclick="deleteHybridEntry(${entry.number})">ลบ</button></td></tr>`).join('')}
+              </tbody></table></div><p style="font-size:.82rem;color:#d7e8e8;margin:8px 0 0">ผล Hybrid จะรวมในไฟล์ “คะแนนรวม (.CSV)” เท่านั้น · ไม่ส่งเข้า GS · ดาวน์โหลดก่อนปิดหรือรีเฟรชหน้า</p>
+            </div>` : ''}
           </div>
 
           <!-- Dynamic separate reports container -->
@@ -4049,6 +4210,76 @@
 
     function toggleTeacherReportDownloads() {
       showTeacherReportDownloads = !showTeacherReportDownloads;
+      renderTeacherStage(true);
+    }
+
+    function getHybridRecordsForCurrentRoom() {
+      return hybridRecords.filter(entry => entry.pin === currentPin).sort((a,b)=>a.number-b.number);
+    }
+    function openHybridEntryForm(number = null) {
+      if (!currentPin) return showReportNotice("กรุณาเปิดห้องเรียนก่อนเพิ่มผล Hybrid", true);
+      hybridEntryFormOpen = true;
+      hybridEditingNumber = number == null ? null : Number(number);
+      const existing = getHybridRecordsForCurrentRoom().find(entry=>entry.number===hybridEditingNumber);
+      renderTeacherStage(true);
+      requestAnimationFrame(() => {
+        const form = document.getElementById("hybrid-entry-form");
+        if (!form) return;
+        if (existing) {
+          form.elements["hybrid-number"].value = existing.number;
+          form.elements["hybrid-name"].value = existing.name;
+          form.elements["hybrid-class"].value = existing.classRoom;
+          form.elements["hybrid-k"].value = existing.k;
+          form.elements["hybrid-p"].value = existing.p;
+          form.elements["hybrid-a"].value = existing.a;
+        }
+        form.scrollIntoView({behavior:"smooth",block:"nearest"});
+      });
+    }
+    function closeHybridEntryForm() {
+      hybridEntryFormOpen = false;
+      hybridEditingNumber = null;
+      renderTeacherStage(true);
+    }
+    function prefillHybridStudent() {
+      const form = document.getElementById("hybrid-entry-form");
+      if (!form) return;
+      const number = Number(form.elements["hybrid-number"].value);
+      const student = (roomState.students || []).find(s=>Number(s.number)===number);
+      if (student) {
+        form.elements["hybrid-name"].value = student.name || "";
+        form.elements["hybrid-class"].value = student.classRoom || form.elements["hybrid-class"].value;
+      }
+    }
+    function saveHybridEntry() {
+      const form = document.getElementById("hybrid-entry-form");
+      if (!form || !currentPin) return;
+      const number = Number(form.elements["hybrid-number"].value);
+      const classRoom = form.elements["hybrid-class"].value.trim();
+      const name = form.elements["hybrid-name"].value.trim();
+      const k = Number(form.elements["hybrid-k"].value);
+      const p = Number(form.elements["hybrid-p"].value);
+      const a = Number(form.elements["hybrid-a"].value);
+      const validScore = (field,value,maximum) => field.value.trim() !== "" && Number.isInteger(value) && value >= 0 && value <= maximum;
+      if (!Number.isInteger(number) || number < 1 || number > 200 || !name || !classRoom ||
+        !validScore(form.elements["hybrid-k"],k,25) || !validScore(form.elements["hybrid-p"],p,3) || !validScore(form.elements["hybrid-a"],a,3)) {
+        return alert("กรุณากรอกชั้น เลขที่ ชื่อ และคะแนนเป็นจำนวนเต็ม: K 0–25, P 0–3, A 0–3");
+      }
+      if (getHybridRecordsForCurrentRoom().some(entry=>entry.number===number && entry.number!==hybridEditingNumber)) {
+        return alert("เลขที่นี้มีผล Hybrid อยู่แล้ว กรุณากด 'แก้ไข' ที่รายการเดิม");
+      }
+      const original = (roomState.students || []).find(s=>Number(s.number)===number);
+      if (original && !confirm(`เลขที่ ${number} มีข้อมูลออนไลน์อยู่แล้ว ผล Hybrid จะใช้แทนข้อมูลของนักเรียนคนนี้เฉพาะในไฟล์คะแนนรวมที่ดาวน์โหลด (ไม่เปลี่ยนข้อมูลใน Google Sheets) ยืนยันหรือไม่?`)) return;
+      if (hybridEditingNumber != null) hybridRecords = hybridRecords.filter(entry=>!(entry.pin===currentPin && entry.number===hybridEditingNumber));
+      hybridRecords.push({pin:currentPin,number,classRoom,name,k,p,a});
+      hybridEntryFormOpen = false;
+      hybridEditingNumber = null;
+      renderTeacherStage(true);
+      showReportNotice(`✅ บันทึกผล Hybrid เลขที่ ${number} สำหรับรายงานดาวน์โหลดแล้ว · กรุณาดาวน์โหลดไฟล์ก่อนปิดหรือรีเฟรชเว็บ`);
+    }
+    function deleteHybridEntry(number) {
+      if (!confirm(`ลบผล Hybrid เลขที่ ${number} ออกจากรายงานชั่วคราวใช่หรือไม่?`)) return;
+      hybridRecords = hybridRecords.filter(entry=>!(entry.pin===currentPin && entry.number===Number(number)));
       renderTeacherStage(true);
     }
 
@@ -4258,11 +4489,28 @@
     }
 
     function exportRoomScoresCSV() {
-      const headers = ["PIN", "เลขที่", "ชื่อ-นามสกุล", "ชั้น", "กลุ่ม", "คะแนน K เต็ม 10", "คะแนน P เต็ม 6", "คะแนน A เต็ม 3", "คะแนนรวมเต็ม 19", "ผล K", "ผล P", "ผล A", "สรุปผลรวม", "ข้อเสนอแนะรายบุคคล"];
-      const rows = getSortedReportStudents().map(s => [currentPin, s.number, s.name, s.classRoom, s.group,
+      const headers = ["PIN", "เลขที่", "ชื่อ-นามสกุล", "ชั้น", "กลุ่ม", "คะแนน K เต็ม 10", "คะแนน P เต็ม 6", "คะแนน A เต็ม 3", "คะแนนรวมเต็ม 19", "ผล K", "ผล P", "ผล A", "สรุปผลรวม", "ข้อเสนอแนะรายบุคคล", "รูปแบบการประเมิน", "K ถูกจาก 25", "P ถูกจาก 3", "A ถูกจาก 3"];
+      const hybrid = getHybridRecordsForCurrentRoom();
+      const hybridNumbers = new Set(hybrid.map(entry=>Number(entry.number)));
+      // A partial online record and its paper assessment are one person, not two rows.
+      const rows = getSortedReportStudents().filter(s=>!hybridNumbers.has(Number(s.number))).map(s => [currentPin, s.number, s.name, s.classRoom, s.group,
         s.scoreK, s.scoreP, s.scoreA, s.total,
         getAssessmentResult(s, "K"), getAssessmentResult(s, "P"), getAssessmentResult(s, "A"),
-        getStudentFinalResult(s), isFullyAssessed(s) ? getAutomatedFeedback(s.scoreK, s.scoreP, s.scoreA, hasPassedK(s)) : "รอข้อมูลให้ครบ"]);
+        getStudentFinalResult(s), isFullyAssessed(s) ? getAutomatedFeedback(s.scoreK, s.scoreP, s.scoreA, hasPassedK(s)) : "รอข้อมูลให้ครบ",
+        "ออนไลน์", roomState.assessmentVersion===2?s.kCorrectTotal??"":"", hasCompletedP(s)?Number(s.scoreP||0)/2:"", hasCompletedA(s)?s.scoreA:""]);
+      hybrid.forEach(entry=>{
+        const online = (roomState.students||[]).find(s=>Number(s.number)===entry.number);
+        const k10 = Math.round(entry.k / 25 * 10);
+        const p6 = entry.p * 2;
+        const total = k10 + p6 + entry.a;
+        const passK = entry.k >= 18;
+        const passP = entry.p >= 2;
+        const passA = entry.a >= 2;
+        rows.push([currentPin, entry.number, entry.name, entry.classRoom, online?.group || "—",k10,p6,entry.a,total,
+          passK?"ผ่าน":"ไม่ผ่าน",passP?"ผ่าน":"ไม่ผ่าน",passA?"ผ่าน":"ไม่ผ่าน",
+          passK&&passP&&passA?"ผ่านเกณฑ์":"ซ่อมเสริม","ผลจากใบภารกิจสำรอง (Hybrid)","Hybrid",entry.k,entry.p,entry.a]);
+      });
+      rows.sort((a,b)=>Number(a[1])-Number(b[1]));
       downloadReportCsv("คะแนนรวม_KPA", headers, rows);
     }
 
