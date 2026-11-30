@@ -1044,6 +1044,14 @@
     .projector-hero { font-size:clamp(1.9rem,3vw,3.4rem);line-height:1.5;color:#fff;font-weight:850; }
     .teacher-tools-panel { position:absolute;right:12px;top:calc(100% + 8px);padding:14px;background:#182d44;border:2px solid #61b5c1;border-radius:10px;box-shadow:0 14px 30px #0008;display:none;align-items:center;flex-wrap:wrap;gap:10px;max-width:600px;z-index:500; }
     .teacher-tools-panel.show {display:flex;}
+    .teacher-sound-panel { flex:1 1 100%;width:100%;box-sizing:border-box;background:#11273b;border:1px solid #55798c;border-radius:12px;color:#fff; }
+    .teacher-sound-panel>summary {padding:11px 14px;cursor:pointer;font-weight:800;color:#e5f6fa;list-style-position:inside;}
+    .teacher-sound-controls {padding:0 12px 12px;display:grid;gap:9px;}
+    .teacher-sound-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 0;border-top:1px solid #37536a;}
+    .teacher-sound-row label {display:inline-flex;align-items:center;gap:7px;flex:1 1 185px;font-size:.86rem;color:#e0eff5;}
+    .teacher-sound-row input[type=range] {min-width:70px;flex:1;accent-color:#81d6de;}
+    .teacher-sound-row output {min-width:38px;text-align:right;font-variant-numeric:tabular-nums;}
+    .teacher-tools-panel {max-height:calc(100dvh - 100px);overflow-y:auto;}
     .compact-mobile-choice {width:100%;background:#263f58;color:#fff;border:2px solid #56778e;border-radius:9px;padding:12px 14px;font-size:1.03rem;font-weight:800;text-align:left;cursor:pointer;min-height:48px;}
     .compact-mobile-choice.selected {border-color:#b0eee0;background:#1e625e;box-shadow:inset 0 0 0 1px #b0eee0;}
     .compact-mobile-choice.selected::after {content:'  ✓ เลือกแล้ว';float:right;color:#d5ffeb;font-size:.83em;}
@@ -1279,9 +1287,29 @@
             <button class="btn btn-secondary btn-sm" style="padding:5px 8px" onclick="teacherLoadPin()">โหลดห้อง</button>
             <button id="btn-new-room" class="btn btn-primary new-room-cta" onclick="teacherCreateNewRoom()">＋ สร้างห้องใหม่</button>
           </div>
-          <button id="btn-bgm" class="btn btn-secondary btn-sm" onclick="toggleBGM()">🔇 เพลงประกอบ: ปิด</button>
-          <label id="bgm-volume-control" style="display:inline-flex;align-items:center;gap:5px;color:#fff;font-size:.85rem">🔊 ระดับเสียง <input type="range" id="bgm-volume" min="0" max="100" value="65" oninput="setBGMVolume(this.value)" style="width:90px"></label>
-          <button id="btn-test-sound" class="btn btn-secondary btn-sm" onclick="startBGM()">▶️ ทดลองฟังเพลง</button>
+          <details class="teacher-sound-panel">
+            <summary>🔊 แผงควบคุมเสียง — เพลงพื้นหลัง / เอฟเฟกต์</summary>
+            <div class="teacher-sound-controls">
+              <div class="teacher-sound-row">
+                <button id="btn-bgm" class="btn btn-secondary btn-sm" onclick="toggleBGM()">🔇 เพลงประกอบ: ปิด</button>
+                <label id="bgm-volume-control" for="bgm-volume">ระดับเพลง
+                  <input type="range" id="bgm-volume" min="0" max="100" value="65" oninput="setBGMVolume(this.value)">
+                  <output id="bgm-volume-value">65%</output>
+                </label>
+              </div>
+              <div class="teacher-sound-row">
+                <button id="btn-sfx" class="btn btn-secondary btn-sm" onclick="toggleSFX()">🔔 เอฟเฟกต์: เปิด</button>
+                <label for="sfx-volume">ระดับเอฟเฟกต์
+                  <input type="range" id="sfx-volume" min="0" max="100" value="100" oninput="setSFXVolume(this.value)">
+                  <output id="sfx-volume-value">100%</output>
+                </label>
+              </div>
+              <div class="teacher-sound-row">
+                <button id="btn-test-sound" class="btn btn-secondary btn-sm" onclick="startBGM()">▶️ ทดลองเพลง</button>
+                <button class="btn btn-secondary btn-sm" onclick="playSound('victory')">▶️ ทดลองเอฟเฟกต์</button>
+              </div>
+            </div>
+          </details>
           <a class="btn btn-secondary btn-sm" href="https://docs.google.com/spreadsheets/d/1PezTEFNFF3NeHmQ5r5ZNklA9mqxHm6TeTz45kpIV4is/edit" target="_blank" rel="noopener noreferrer">📊 เปิด Google Sheets</a>
           <button id="btn-config-top" class="btn btn-secondary btn-sm" onclick="openConfigModal()">🔧 ตั้งค่าระบบ</button>
           <button id="btn-switch-student" class="btn btn-secondary btn-sm" onclick="switchToStudentView()">📱 มุมมองนักเรียน</button>
@@ -1826,11 +1854,19 @@
     let bgmInterval = null;
     let bgmPausedByVideo = false;
     let isCinemaMode = false;
+    let sfxMasterGain = null;
+    let sfxEnabled = true;
+    let sfxVolume = 100; // 100% = ความดังเดิมของเอฟเฟกต์
 
     function getAudioCtx() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && !sfxMasterGain) {
+        sfxMasterGain = audioCtx.createGain();
+        sfxMasterGain.gain.value = sfxEnabled ? sfxVolume / 100 : 0;
+        sfxMasterGain.connect(audioCtx.destination);
       }
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume();
@@ -1839,6 +1875,7 @@
     }
 
     function playSound(type) {
+      if (!sfxEnabled || sfxVolume === 0) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -1852,7 +1889,7 @@
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sfxMasterGain);
         osc.start(now);
         osc.stop(now + 0.07);
       } else if (type === "beep") {
@@ -1863,7 +1900,7 @@
         gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sfxMasterGain);
         osc.start(now);
         osc.stop(now + 0.24);
       } else if (type === "go") {
@@ -1874,7 +1911,7 @@
         gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sfxMasterGain);
         osc.start(now);
         osc.stop(now + 0.46);
       } else if (type === "clock") {
@@ -1885,7 +1922,7 @@
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sfxMasterGain);
         osc.start(now);
         osc.stop(now + 0.07);
       } else if (type === "timeup") {
@@ -1897,7 +1934,7 @@
           gain.gain.setValueAtTime(0.18, now + idx * 0.14);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.12);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(sfxMasterGain);
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.13);
         });
@@ -1910,7 +1947,7 @@
         gain.gain.setValueAtTime(0.2, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(sfxMasterGain);
         osc.start(now);
         osc.stop(now + 0.14);
       } else if (type === "warn") {
@@ -1922,7 +1959,7 @@
           gain.gain.setValueAtTime(0.15, now + idx * 0.18);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.15);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(sfxMasterGain);
           osc.start(now + idx * 0.18);
           osc.stop(now + idx * 0.18 + 0.16);
         });
@@ -1936,7 +1973,7 @@
           gain.gain.setValueAtTime(0.22, now + idx * 0.11);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(sfxMasterGain);
           osc.start(now + idx * 0.11);
           osc.stop(now + idx * 0.11 + 0.36);
         });
@@ -1949,7 +1986,7 @@
           gain.gain.setValueAtTime(0.15, now + i * 0.05);
           gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.04);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(sfxMasterGain);
           osc.start(now + i * 0.05);
           osc.stop(now + i * 0.05 + 0.045);
         }
@@ -1965,7 +2002,7 @@
           gain.gain.exponentialRampToValueAtTime(0.32, start + 0.025);
           gain.gain.exponentialRampToValueAtTime(0.001, start + 0.50);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(sfxMasterGain);
           osc.start(start);
           osc.stop(start + 0.51);
         });
@@ -2029,7 +2066,33 @@
     function setBGMVolume(level, persist = true) {
       const audio = document.getElementById("game-background-audio");
       if (audio) audio.volume = Math.max(0, Math.min(1, Number(level) / 100)) * (roomState.stage === "A" ? 0.35 : 1);
+      const display = document.getElementById("bgm-volume-value");
+      if (display) display.textContent = Math.round(Math.max(0, Math.min(100, Number(level)))) + "%";
       if (persist) try { localStorage.setItem("TMD_BGM_VOLUME", String(level)); } catch(e) {}
+    }
+
+    function updateSFXControls() {
+      const button = document.getElementById("btn-sfx");
+      const slider = document.getElementById("sfx-volume");
+      const display = document.getElementById("sfx-volume-value");
+      if (button) button.textContent = sfxEnabled ? "🔔 เอฟเฟกต์: เปิด" : "🔕 เอฟเฟกต์: ปิด";
+      if (slider) slider.value = sfxVolume;
+      if (display) display.textContent = sfxVolume + "%";
+    }
+
+    function setSFXVolume(level, persist = true) {
+      const value = Number(level);
+      sfxVolume = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 100;
+      if (sfxMasterGain) sfxMasterGain.gain.value = sfxEnabled ? sfxVolume / 100 : 0;
+      updateSFXControls();
+      if (persist) try { localStorage.setItem("TMD_SFX_VOLUME", String(sfxVolume)); } catch(e) {}
+    }
+
+    function toggleSFX() {
+      sfxEnabled = !sfxEnabled;
+      if (sfxMasterGain) sfxMasterGain.gain.value = sfxEnabled ? sfxVolume / 100 : 0;
+      updateSFXControls();
+      try { localStorage.setItem("TMD_SFX_ENABLED", sfxEnabled ? "1" : "0"); } catch(e) {}
     }
 
     function syncBGMForStage() {
@@ -4319,6 +4382,11 @@
     // Initialize on load
     window.addEventListener("DOMContentLoaded", () => {
       try { setBGMVolume(localStorage.getItem("TMD_BGM_VOLUME") || 65); document.getElementById("bgm-volume").value = localStorage.getItem("TMD_BGM_VOLUME") || 65; } catch(e) { setBGMVolume(65); }
+      try {
+        sfxEnabled = localStorage.getItem("TMD_SFX_ENABLED") !== "0";
+        const savedSfx = localStorage.getItem("TMD_SFX_VOLUME");
+        setSFXVolume(savedSfx === null ? 100 : savedSfx, false);
+      } catch(e) { setSFXVolume(100, false); }
       document.getElementById("game-background-audio").addEventListener("error", () => {
         const btn = document.getElementById("btn-bgm");
         if (btn) btn.textContent = "⚠️ ตรวจไฟล์ audio/background.mp3";
