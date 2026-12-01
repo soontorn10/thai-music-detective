@@ -1237,6 +1237,15 @@
     #stu-p-live-chart span[style*='color:#fff'] { color: #243c50 !important; }
     #stu-p-live-chart div[style*='color:#94a3b8'] { color: #657584 !important; }
     #stu-p-live-chart .micro-bar { background: #e3e9e9; }
+    /* Labels in the dark evidence panels must stay readable (the older rule above
+       forced all inline-colored <strong> elements to dark blue). */
+    #stu-p-live-chart .p-analysis-panel .p-chart-cat-label {
+      display:inline-flex;align-items:center;justify-content:center;
+      width:42px;min-width:42px;padding:5px 2px;border-radius:8px;
+      background:#203c54;color:#fff!important;font-weight:900;
+      border-left:5px solid var(--cat-accent,#fbbf24);
+    }
+    #stu-p-live-chart .p-analysis-panel .p-chart-count {color:#fff!important;min-width:20px;text-align:right;}
     #stu-p-live-chart p[style] { color:#996719 !important; }
     #stu-p-live-vote-status > div { background:#243e56 !important; border-color:#5cb6b2 !important; }
     #stu-stage-content div[style*='grid-template-columns:repeat(3'] .compact-mobile-choice.selected::after {
@@ -1414,6 +1423,7 @@
 
       <!-- 2. Student Active Workspace -->
       <div id="stu-workspace" style="display:none; max-width: 600px; margin: 0 auto;">
+        <div id="stu-network-status" role="status" style="display:none;border:1px solid #f59e0b;background:#51350f;color:#fff7db;padding:9px 12px;border-radius:10px;margin:7px 0;font-size:.9rem;font-weight:700;"></div>
         <div class="stu-progress-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div>
@@ -1701,6 +1711,42 @@
       { value: "วงมโหรี", label: "วงมโหรี", colorClass: "kahoot-yellow", icon: "🟨" }
     ];
 
+    // ชุดตัวเลือก K ที่ตรวจตรงกับบลูพริ้นต์ 25 ข้อแล้ว; ไม่มีเฉลยอยู่ใน HTML
+    // ลดการเรียก getKQuestions จากมือถือ 3 ครั้ง/คน โดย GS ยังตรวจคะแนนจริง
+    const LOCAL_K_OPTIONS = {
+      1: [
+        ["ตะโพน","กลองทัด","โทน–รำมะนา"],
+        ["ระนาดทุ้ม","ระนาดเอก","ฆ้องวงใหญ่"],
+        ["ขลุ่ยเพียงออ","ปี่ใน","ซอด้วง"],
+        ["ฆ้องวงใหญ่","ระนาดเอก","กลองทัด"],
+        ["ฉาบ","กรับพวง","ฉิ่ง"],
+        ["ระนาดทุ้ม","ฆ้องวงเล็ก","กลองทัด"],
+        ["ระนาดทุ้ม","ระนาดเอก","จะเข้"],
+        ["ตะโพน","โทน–รำมะนา","กลองทัด"]
+      ],
+      2: [
+        ["ฉิ่ง","กรับพวง","ฉาบ"],
+        ["ซอด้วง","ซออู้","จะเข้"],
+        ["กรับพวง","ฉิ่ง","โทน–รำมะนา"],
+        ["จะเข้","ซอสามสาย","ระนาดเอก"],
+        ["ปี่ใน","ซอด้วง","ขลุ่ยเพียงออ"],
+        ["ซอด้วง","ซออู้","จะเข้"],
+        ["ตะโพน","โทน–รำมะนา","กลองทัด"]
+      ],
+      3: [
+        ["ซออู้","ซอด้วง","จะเข้"],
+        ["ขลุ่ยเพียงออ","ปี่ใน","ซออู้"],
+        ["ฆ้องวง","จะเข้","ระนาดเอก"],
+        ["ฉิ่ง","ฉาบ","กรับพวง"],
+        ["ระนาดเอก","ฆ้องวง","กลองทัด"],
+        ["ซออู้","จะเข้","ซอสามสาย"],
+        ["กรับพวง","ฉาบ","ฉิ่ง"],
+        ["โทน–รำมะนา","กลองทัด","ตะโพน"],
+        ["ระนาดเอก","จะเข้","ซอด้วง"],
+        ["ซอด้วง","จะเข้","ซออู้"]
+      ]
+    };
+
     const CASES_DATA = {
       1: {
         id: 1,
@@ -1845,6 +1891,9 @@
     let isSubmittingNow = false;
     let lastStudentCount = 0;
     let pollTimer = null;
+    let pollingCycle = 0;
+    let studentStageUpdatedAt = "";
+    let lastStudentFullRefresh = 0;
     let roomStateRequestId = 0;
     let teacherRoomReady = false;
     let timerSeconds = 0;
@@ -1873,6 +1922,12 @@
     }
     function saveStudentDraft(kind, data) {
       try { const key = studentDraftKey(kind); if (key) localStorage.setItem(key, JSON.stringify(data)); } catch(e) {}
+    }
+    function showStudentNetworkStatus(message = "") {
+      const box = document.getElementById("stu-network-status");
+      if (!box) return;
+      box.style.display = message ? "block" : "none";
+      if (message) box.textContent = message;
     }
 
     /********************************************************************
@@ -2293,6 +2348,10 @@
         ...(appMode === "STUDENT" && studentProfile ? {studentId:studentProfile.studentId} : {}) });
       if (requestId !== roomStateRequestId) return;
       if (resp && resp.status === "ok") {
+        if (appMode === "STUDENT") {
+          lastStudentFullRefresh = Date.now();
+          showStudentNetworkStatus();
+        }
         if (appMode === "TEACHER") announceTeacherMilestone(roomState, resp);
         if (appMode === "TEACHER") teacherRoomReady = true;
         if (appMode === "TEACHER" && resp.students && resp.students.length > lastStudentCount) {
@@ -2322,12 +2381,16 @@
 
         renderCurrentView(false);
       } else {
-        if (appMode === "TEACHER") teacherRoomReady = false;
-        renderCurrentView(false);
+        // ระหว่างเน็ตสะดุดให้รักษาภาพ/ข้อมูลล่าสุดบนจอครูไว้
+        if (appMode === "TEACHER") {
+          if (!roomState.pin) teacherRoomReady = false;
+        } else if (studentProfile) {
+          showStudentNetworkStatus("⚠️ เชื่อมต่อชั่วคราวไม่ได้ คำตอบที่กำลังทำยังอยู่ในเครื่อง ลองอีกครั้งเมื่อมีสัญญาณ");
+        }
       }
     }
 
-    // เทียบสถานะเก่ากับใหม่เพื่อไม่ให้เสียงสำเร็จดังซ้ำเมื่อ polling ทุก 3.5 วินาที
+    // เทียบสถานะเก่ากับใหม่เพื่อไม่ให้เสียงสำเร็จดังซ้ำเมื่อดึงสถานะเป็นระยะ
     function announceTeacherMilestone(before, after) {
       if (!before || !after || before.pin !== after.pin || before.stage !== after.stage ||
           before.phase !== "PLAYING" || after.phase !== "PLAYING") return;
@@ -2349,12 +2412,60 @@
     }
 
     function startPolling() {
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => {
-        if ((appMode === "TEACHER" && !teacherActionBusy) || studentProfile) {
-          refreshRoomState();
+      if (pollTimer) clearTimeout(pollTimer);
+      const cycle = ++pollingCycle;
+      const interval = () => {
+        if (document.hidden) return 20000;
+        if (appMode === "TEACHER") return /^[123][KP]$|^A$|^LOBBY$/.test(roomState.stage || "") ? 5000 : 10000;
+        const stage = roomState.stage || "LOBBY";
+        const n = Number(stage[0]);
+        const me = (roomState.students || []).find(s=>s.studentId===studentProfile?.studentId) || {};
+        const waiting = stage === "LOBBY" || stage === "REVEAL" || stage === "SUMMARY" ||
+          stage.endsWith("PRESS") || roomState.phase !== "PLAYING" ||
+          (/^[123]K$/.test(stage) && me["k"+n+"Submitted"]) ||
+          (/^[123]P$/.test(stage) && !!me.pAnswers?.["case"+n]?.ensemble) ||
+          (stage === "A" && me.aSubmitted);
+        return waiting ? 8000 : 18000;
+      };
+      const tick = async () => {
+        if (cycle !== pollingCycle) return;
+        try {
+          if (!document.hidden && navigator.onLine !== false) {
+            if (appMode === "TEACHER") {
+              if (!teacherActionBusy && currentPin) await refreshRoomState();
+            } else if (studentProfile) {
+              // รับแค่ด่าน/ช่วงเวลาที่ครูกำหนดจาก RoomConfig; ไม่อ่านรายชื่อ 30 คนทุกครั้ง
+              const profile = studentProfile;
+              const stageInfo = await callGasApi({action:"getStage",pin:profile.pin});
+              if (cycle !== pollingCycle || studentProfile !== profile || appMode !== "STUDENT") return;
+              if (stageInfo?.status === "ok" && stageInfo.stage) {
+                showStudentNetworkStatus();
+                const changed = stageInfo.stage !== roomState.stage || stageInfo.phase !== (roomState.phase || "PLAYING") ||
+                  (!!studentStageUpdatedAt && !!stageInfo.updatedAt && stageInfo.updatedAt !== studentStageUpdatedAt);
+                studentStageUpdatedAt = stageInfo.updatedAt || "";
+                // ดึงข้อมูลกลุ่มเต็มเฉพาะเปลี่ยนด่าน หรือเป็นระยะตอนรอเพื่อน
+                const me = (roomState.students || []).find(s=>s.studentId===profile.studentId) || {};
+                const waitingForTeam = /^[123]K$/.test(roomState.stage || "") && me["k"+roomState.stage[0]+"Submitted"] ||
+                  /^[123]P$/.test(roomState.stage || "") && !!me.pAnswers?.["case"+roomState.stage[0]]?.ensemble ||
+                  roomState.stage === "LOBBY";
+                if (changed || (waitingForTeam && Date.now()-lastStudentFullRefresh > 30000)) {
+                  await refreshRoomState();
+                }
+              } else if (stageInfo?.status === "ok" && !stageInfo.stage) {
+                // GS เดิมที่ยังไม่มี getStage: กลับไปใช้ getState เพื่อไม่ให้เด็กค้าง
+                await refreshRoomState();
+              } else {
+                showStudentNetworkStatus("⚠️ เชื่อมต่อห้องเรียนไม่ได้ กำลังตรวจสอบอีกครั้ง โดยยังเก็บคำตอบไว้ในเครื่อง");
+              }
+            }
+          }
+        } catch (err) {
+          if (appMode === "STUDENT") showStudentNetworkStatus("⚠️ การเชื่อมต่อสะดุด กรุณารอสักครู่");
+        } finally {
+          if (cycle === pollingCycle) pollTimer = setTimeout(tick, interval());
         }
-      }, 3500);
+      };
+      pollTimer = setTimeout(tick, 1600);
     }
 
     /********************************************************************
@@ -2494,7 +2605,11 @@
       if (studentKQuestions[caseNum] || studentKLoading[caseNum]) return;
       studentKLoading[caseNum] = true;
       studentKError[caseNum] = "";
-      const resp = await callGasApi({action:"getKQuestions",pin:studentProfile.pin,caseNum});
+      // ตัวเลือกอยู่ในไฟล์เว็บแล้ว เปิดคำถามได้แม้การเชื่อมต่อ GS ช้า
+      const options = LOCAL_K_OPTIONS[caseNum] || [];
+      const resp = options.length ? {
+        status:"ok", questions:options.map((choices,i)=>({number:i+1,options:choices.slice()}))
+      } : {status:"error",message:"ไม่พบชุดคำถามของคดีนี้"};
       studentKLoading[caseNum] = false;
       if (resp?.status === "ok" && Array.isArray(resp.questions)) {
         studentKQuestions[caseNum] = resp.questions;
@@ -2589,6 +2704,7 @@
       }
 
       isSubmittingNow = true;
+      showStudentNetworkStatus("🟡 กำลังบันทึกคำตอบ K กรุณารอสักครู่");
       const btn = document.getElementById("btn-submit-k");
       if (btn) {
         btn.disabled = true;
@@ -2603,12 +2719,27 @@
         caseNum: caseNum,
         answers: JSON.stringify(selected)
       });
-      if (!submitResp || submitResp.status !== "ok") { isSubmittingNow = false; alert(submitResp?.message || "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง"); renderStudentStage(true); return; }
+      if (!submitResp || submitResp.status !== "ok") {
+        isSubmittingNow = false;
+        showStudentNetworkStatus("🔴 ยังบันทึก K ไม่สำเร็จ คำตอบยังอยู่ในเครื่อง กดส่งอีกครั้งเมื่อเน็ตกลับมา");
+        alert(submitResp?.message || "ยังส่งไม่สำเร็จ คำตอบที่เลือกไว้ไม่หาย กรุณาลองอีกครั้ง");
+        renderStudentStage(true);
+        return;
+      }
+      roomStateRequestId++; // ป้องกันผลโหลดเก่าทับสถานะที่เพิ่งส่งสำเร็จ
       studentKFeedback[caseNum] = submitResp.kCase || null;
+      if (me) {
+        me["k"+caseNum+"Submitted"] = true;
+        me.kCases = me.kCases || {};
+        me.kCases["case"+caseNum] = submitResp.kCase || me.kCases["case"+caseNum] || {};
+        me.kCorrectTotal = [1,2,3].reduce((sum,n)=>sum+Number(me.kCases?.["case"+n]?.correct || 0),0);
+        me.scoreK = submitResp.scoreK ?? me.scoreK;
+      }
+      showStudentNetworkStatus();
       playSound("victory");
       isSubmittingNow = false;
       studentRenderedSig = "";
-      await refreshRoomState();
+      renderStudentStage(true);
     }
 
     async function chooseStudentPEnsembleAndSubmit(caseNum, ensVal) {
@@ -2625,6 +2756,7 @@
       if (!vote.ensemble) return alert("กรุณาเลือกชื่อวงดนตรีไทยก่อนส่ง");
       playSound("pop");
       isSubmittingNow = true;
+      showStudentNetworkStatus("🟡 กำลังบันทึกข้อสันนิษฐาน P");
       renderStudentStage(true);
       const resp = await callGasApi({
         action: "submitP",
@@ -2635,11 +2767,29 @@
       });
       isSubmittingNow = false;
       if (!resp || resp.status !== "ok") {
+        showStudentNetworkStatus("🔴 ยังบันทึก P ไม่สำเร็จ คำตอบยังอยู่ในเครื่อง กดส่งอีกครั้งได้");
         alert(resp?.message || "ส่งข้อสันนิษฐานไม่สำเร็จ กรุณาลองใหม่");
         return renderStudentStage(true);
       }
+      roomStateRequestId++;
+      const me = roomState.students.find(s=>s.studentId===studentProfile.studentId);
+      if (me) {
+        me.pAnswers = me.pAnswers || {};
+        me.pAnswers["case"+caseNum] = {ensemble:vote.ensemble,structure:""};
+      }
+      // รายชื่อใน groupVotes มีหนึ่งช่องต่อสมาชิก แม้ยังไม่ตอบ: เติมช่องว่างแทนการเพิ่มคนซ้ำ
+      const groupVotes = roomState.groupVotes?.[studentProfile.group]?.["case"+caseNum];
+      if (Array.isArray(groupVotes) && !groupVotes.some(v=>v._localStudentId===studentProfile.studentId)) {
+        const firstBlank = groupVotes.find(v=>!v.ensemble);
+        if (firstBlank) {
+          firstBlank.ensemble = vote.ensemble;
+          firstBlank._localStudentId = studentProfile.studentId;
+        }
+      }
+      showStudentNetworkStatus();
       playSound("pop");
-      await refreshRoomState();
+      studentRenderedSig = "";
+      renderStudentStage(true);
     }
 
     async function chooseStudentAQuestion(qId, ansVal, totalQuestions) {
@@ -2662,6 +2812,7 @@
       }
       if (!confirm("ตรวจคำตอบครบทั้ง 3 ข้อแล้ว ยืนยันส่งข้อสอบหรือไม่?")) return;
         isSubmittingNow = true;
+        showStudentNetworkStatus("🟡 กำลังบันทึกภารกิจตัดสินใจ A");
         renderStudentStage(true);
         const resp = await callGasApi({
           action: "submitA",
@@ -2671,15 +2822,22 @@
         });
         isSubmittingNow = false;
         if (!resp || resp.status !== "ok") {
+          showStudentNetworkStatus("🔴 ยังบันทึก A ไม่สำเร็จ คำตอบทั้ง 3 ข้อยังอยู่ในเครื่อง");
           alert("ยังส่งคำตอบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดยืนยันอีกครั้ง");
           return renderStudentStage(true);
         }
+        roomStateRequestId++;
         const me = roomState.students.find(s => s.studentId === studentProfile.studentId);
-        if (me) me.aSubmitted = true;
+        if (me) {
+          me.aSubmitted = true;
+          me.aAnswers = {...studentAnswersA};
+          me.scoreA = Number(resp.scoreA || 0);
+        }
+        showStudentNetworkStatus();
         playSound("fanfare");
         launchConfetti();
         studentRenderedSig = "";
-        await refreshRoomState();
+        renderStudentStage(true);
     }
 
     function renderStudentStage(forceRebuild = false) {
@@ -2921,7 +3079,7 @@
         const maxCount = Math.max(1, ...Object.values(counts));
         chartEl.innerHTML = `<div class="p-analysis-grid" style="margin-bottom:12px">
           <div class="p-analysis-panel"><h3>📊 สรุปเบาะแส</h3>
-            ${P_GRAPH_CATEGORIES.map(cat=>`<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><strong style="width:35px;color:${cat.color}">${cat.cat}</strong><div class="micro-bar"><span style="width:${counts[cat.cat]/maxCount*100}%;background:${cat.color}"></span></div><strong style="color:#fff;min-width:15px">${counts[cat.cat]}</strong></div>`).join('')}
+            ${P_GRAPH_CATEGORIES.map(cat=>`<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><strong class="p-chart-cat-label" style="--cat-accent:${cat.color}">${cat.cat}</strong><div class="micro-bar"><span style="width:${counts[cat.cat]/maxCount*100}%;background:${cat.color}"></span></div><strong class="p-chart-count">${counts[cat.cat]}</strong></div>`).join('')}
             <div style="color:#cbd5e1;font-size:.82rem;margin-top:8px">เป่า: ${caseNum===1?'ปี่ใน':'ขลุ่ยเพียงออ'}<br>📌 แสดงเบาะแสที่ใช้เทียบวง ไม่ใช่เครื่องทั้งหมดในภาพ</div>
           </div>
           <div class="p-analysis-panel"><h3>🗂️ คู่มือไขคดี</h3>
@@ -3202,6 +3360,7 @@
       document.getElementById("game-background-audio").pause();
       document.getElementById("btn-teacher-menu").style.display = studentProfile ? "none" : "inline-flex";
       renderCurrentView(true);
+      startPolling();
     }
 
     function toggleTeacherTools() {
@@ -4542,17 +4701,30 @@
         <div style="display:flex;flex-wrap:wrap;gap:9px"><button class="btn btn-success" style="flex:1;min-width:130px" onclick="studentContinuePrevious()">✅ เล่นต่อด้วยชื่อนี้</button><button class="btn btn-secondary" style="flex:1;min-width:130px" onclick="studentForgetPrevious()">👤 เปลี่ยนนักเรียน</button></div>`;
     }
 
-    async function studentContinuePrevious() {
+    async function studentContinuePrevious(automatic = false) {
       let saved;
       try { saved = JSON.parse(localStorage.getItem("TMD_STU_PROFILE")); } catch(e) {}
       if (!saved || !saved.studentId) return studentForgetPrevious();
+      const panel = document.getElementById("stu-returning-profile");
+      if (panel) panel.querySelector("button")?.setAttribute("disabled", "disabled");
+      if (panel) panel.insertAdjacentHTML("beforeend", '<div id="stu-resume-status" style="color:#fde68a;margin-top:9px">⏳ กำลังกลับเข้าห้องเดิม…</div>');
       const resp = await callGasApi({action:"getState",pin:saved.pin,studentId:saved.studentId});
       if (!resp || resp.status !== "ok" || !resp.students?.some(s => s.studentId === saved.studentId)) {
-        alert("ไม่พบข้อมูลนักเรียนในห้องเดิม กรุณากรอกเข้าร่วมใหม่");
-        return studentForgetPrevious();
+        // เน็ตหลุดไม่ใช่เหตุให้ลบตัวตนที่บันทึกไว้บนมือถือ
+        if (panel) {
+          panel.querySelector("button")?.removeAttribute("disabled");
+          const status = document.getElementById("stu-resume-status");
+          if (status) status.textContent = "⚠️ ยังเชื่อมต่อห้องเดิมไม่ได้ แตะ ‘เล่นต่อด้วยชื่อนี้’ อีกครั้งเมื่อเน็ตกลับมา";
+        }
+        if (!automatic && resp?.status === "error") alert(resp.message || "เชื่อมต่อห้องเดิมไม่ได้ กรุณาลองอีกครั้ง");
+        return;
       }
-      studentProfile = saved;
+      const me = resp.students.find(s=>s.studentId === saved.studentId);
+      studentProfile = { ...saved, name:me.name || saved.name, classRoom:me.classRoom || saved.classRoom,
+        number:me.number || saved.number, group:me.group || saved.group };
+      try { localStorage.setItem("TMD_STU_PROFILE", JSON.stringify(studentProfile)); } catch (e) {}
       currentPin = saved.pin;
+      studentStageUpdatedAt = "";
       loadStudentDrafts();
       roomState = resp;
       document.getElementById("stu-returning-profile").style.display = "none";
@@ -4601,9 +4773,21 @@
           const parsed = JSON.parse(savedStu);
           if (parsed && parsed.studentId && (!pinParam || parsed.pin === pinParam)) {
             showReturningStudent(parsed);
+            // เปิดลิงก์นักเรียนจากเครื่องเดิมแล้วเข้าเกมเดิมได้ทันที
+            if (pinParam && parsed.pin === pinParam) studentContinuePrevious(true);
           }
         }
       } catch (e) {}
+      window.addEventListener("offline", () => {
+        if (studentProfile) showStudentNetworkStatus("⚠️ เน็ตหลุดชั่วคราว คำตอบยังอยู่ในเครื่อง เมื่อกลับมาให้ส่งอีกครั้งหากยังไม่ได้บันทึก");
+      });
+      window.addEventListener("online", () => {
+        if (studentProfile || appMode === "TEACHER") startPolling();
+        else if (document.getElementById("stu-returning-profile")?.style.display === "block") studentContinuePrevious(true);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && (studentProfile || appMode === "TEACHER")) startPolling();
+      });
     });
   </script>
 </body>
